@@ -1,0 +1,172 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Layout, type NavTab } from './components/Layout';
+import { api, clearStoredSession, getStoredSession } from './lib/api';
+import type {
+  Auction,
+  AuthUser,
+  AutomationLog,
+  AutomationRule,
+  ChitGroup,
+  Installment,
+  Member,
+  NotificationDispatch,
+  OverviewData,
+  PaymentLink,
+} from './types/chitfund';
+import { AuctionsView } from './views/AuctionsView';
+import { AutomationView } from './views/AutomationView';
+import { GroupsView } from './views/GroupsView';
+import { LoginView } from './views/LoginView';
+import { MembersView } from './views/MembersView';
+import { OverviewView } from './views/OverviewView';
+import { PaymentsView } from './views/PaymentsView';
+
+export function App() {
+  const [user, setUser] = useState<AuthUser | null>(() => getStoredSession()?.user ?? null);
+  const [activeTab, setActiveTab] = useState<NavTab>('overview');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [toast, setToast] = useState('');
+  const [runningAutomation, setRunningAutomation] = useState(false);
+
+  const [overview, setOverview] = useState<OverviewData | null>(null);
+  const [groups, setGroups] = useState<ChitGroup[]>([]);
+  const [members, setMembers] = useState<Member[]>([]);
+  const [auctions, setAuctions] = useState<Auction[]>([]);
+  const [installments, setInstallments] = useState<Installment[]>([]);
+  const [rules, setRules] = useState<AutomationRule[]>([]);
+  const [logs, setLogs] = useState<AutomationLog[]>([]);
+  const [dispatches, setDispatches] = useState<NotificationDispatch[]>([]);
+  const [paymentLinks, setPaymentLinks] = useState<PaymentLink[]>([]);
+
+  const loadAll = useCallback(async () => {
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+    try {
+      setError('');
+      const [ov, grps, mems, aucs, insts, rls, lgs, disps, pls] = await Promise.all([
+        api.getOverview(),
+        api.getGroups(),
+        api.getMembers(),
+        api.getAuctions(),
+        api.getInstallments(),
+        api.getAutomationRules(),
+        api.getAutomationLogs(),
+        api.getDispatches(),
+        api.getPaymentLinks(),
+      ]);
+      setOverview(ov);
+      setGroups(grps);
+      setMembers(mems);
+      setAuctions(aucs);
+      setInstallments(insts);
+      setRules(rls);
+      setLogs(lgs);
+      setDispatches(disps);
+      setPaymentLinks(pls);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unable to connect to ChitFund API';
+      if (msg.toLowerCase().includes('auth') || msg.toLowerCase().includes('session')) {
+        setUser(null);
+      } else {
+        setError(msg);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    loadAll();
+  }, [loadAll]);
+
+  function handleLogout() {
+    clearStoredSession();
+    setUser(null);
+  }
+
+  async function handleRunAutomation() {
+    setRunningAutomation(true);
+    try {
+      const res = await api.runAutomationNow();
+      const summary = res.results.map((r) => r.message).join(' • ');
+      setToast(summary || 'Automation cycle completed.');
+      setTimeout(() => setToast(''), 5000);
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Automation cycle failed');
+    } finally {
+      setRunningAutomation(false);
+    }
+  }
+
+  if (!user) {
+    return (
+      <LoginView
+        onLogin={(loggedInUser) => {
+          setLoading(true);
+          setUser(loggedInUser);
+        }}
+      />
+    );
+  }
+
+  return (
+    <Layout
+      user={user}
+      onLogout={handleLogout}
+      activeTab={activeTab}
+      onTabChange={setActiveTab}
+      onRunAutomation={handleRunAutomation}
+      runningAutomation={runningAutomation}
+    >
+      {toast && (
+        <div className="mb-5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-300">
+          {toast}
+        </div>
+      )}
+
+      {error && (
+        <div className="mb-5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-300 flex items-center justify-between">
+          <span>{error}</span>
+          <button onClick={loadAll} className="underline hover:text-white">
+            Retry
+          </button>
+        </div>
+      )}
+
+      {loading || !overview ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 animate-pulse">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-32 rounded-2xl bg-slate-900 border border-slate-800" />
+          ))}
+        </div>
+      ) : (
+        <>
+          {activeTab === 'overview' && <OverviewView data={overview} onNavigate={setActiveTab} />}
+          {activeTab === 'groups' && <GroupsView groups={groups} members={members} onRefresh={loadAll} />}
+          {activeTab === 'auctions' && (
+            <AuctionsView auctions={auctions} userRole={user.role} onRefresh={loadAll} />
+          )}
+          {activeTab === 'payments' && <PaymentsView installments={installments} onRefresh={loadAll} />}
+          {activeTab === 'members' && <MembersView members={members} onRefresh={loadAll} />}
+          {activeTab === 'automation' && (
+            <AutomationView
+              rules={rules}
+              logs={logs}
+              dispatches={dispatches}
+              paymentLinks={paymentLinks}
+              running={runningAutomation}
+              onRunNow={handleRunAutomation}
+              onRefresh={loadAll}
+            />
+          )}
+        </>
+      )}
+    </Layout>
+  );
+}
+
+export default App;

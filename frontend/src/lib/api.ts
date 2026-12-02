@@ -1,0 +1,151 @@
+import type { AuthUser } from '../types/chitfund';
+
+const API_BASE = '/api';
+const TOKEN_KEY = 'chitflow_token';
+const USER_KEY = 'chitflow_user';
+
+export function getStoredSession(): { token: string; user: AuthUser } | null {
+  const token = localStorage.getItem(TOKEN_KEY);
+  const rawUser = localStorage.getItem(USER_KEY);
+  if (!token || !rawUser) return null;
+  try {
+    return { token, user: JSON.parse(rawUser) as AuthUser };
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredSession(token: string, user: AuthUser): void {
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+}
+
+export function clearStoredSession(): void {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+}
+
+async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const session = getStoredSession();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(options?.headers as Record<string, string> | undefined),
+  };
+  if (session?.token) {
+    headers.Authorization = `Bearer ${session.token}`;
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers,
+  });
+
+  const body = await res.json();
+  if (res.status === 401) {
+    clearStoredSession();
+  }
+  if (!res.ok || !body.success) {
+    throw new Error(body?.error?.message ?? 'Request failed');
+  }
+  return body.data as T;
+}
+
+export const api = {
+  login: (email: string, password: string) =>
+    request<{ token: string; user: AuthUser }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    }),
+  getOverview: () => request<import('../types/chitfund').OverviewData>('/analytics/overview'),
+  getGroups: () => request<import('../types/chitfund').ChitGroup[]>('/groups'),
+  createGroup: (payload: Record<string, unknown>) =>
+    request<import('../types/chitfund').ChitGroup>('/groups', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  enrollMember: (groupId: number, memberId: number) =>
+    request(`/groups/${groupId}/enroll`, {
+      method: 'POST',
+      body: JSON.stringify({ member_id: memberId }),
+    }),
+  getMembers: () => request<import('../types/chitfund').Member[]>('/members'),
+  createMember: (payload: Record<string, unknown>) =>
+    request<import('../types/chitfund').Member>('/members', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateMemberKyc: (id: number, kyc_status: string) =>
+    request<import('../types/chitfund').Member>(`/members/${id}/kyc`, {
+      method: 'PATCH',
+      body: JSON.stringify({ kyc_status }),
+    }),
+  getAuctions: (groupId?: number) =>
+    request<import('../types/chitfund').Auction[]>(groupId ? `/auctions?groupId=${groupId}` : '/auctions'),
+  placeBid: (auctionId: number, member_id: number, bid_discount: number) =>
+    request<import('../types/chitfund').Auction>(`/auctions/${auctionId}/bids`, {
+      method: 'POST',
+      body: JSON.stringify({ member_id, bid_discount }),
+    }),
+  settleAuction: (auctionId: number) =>
+    request(`/auctions/${auctionId}/settle`, { method: 'POST' }),
+  verifySurety: (auctionId: number, surety_name: string, surety_phone: string) =>
+    request(`/auctions/${auctionId}/surety`, {
+      method: 'POST',
+      body: JSON.stringify({ surety_name, surety_phone }),
+    }),
+  disbursePayout: (auctionId: number) =>
+    request(`/auctions/${auctionId}/disburse`, { method: 'POST' }),
+  getInstallments: (status?: string) =>
+    request<import('../types/chitfund').Installment[]>(
+      status && status !== 'ALL' ? `/payments?status=${status}` : '/payments',
+    ),
+  recordPayment: (installmentId: number, payment_method: string) =>
+    request(`/payments/${installmentId}/pay`, {
+      method: 'POST',
+      body: JSON.stringify({ payment_method }),
+    }),
+  getAutomationRules: () => request<import('../types/chitfund').AutomationRule[]>('/automation/rules'),
+  getAutomationLogs: () => request<import('../types/chitfund').AutomationLog[]>('/automation/logs'),
+  toggleAutomationRule: (ruleKey: string, enabled: boolean) =>
+    request<import('../types/chitfund').AutomationRule>(`/automation/rules/${ruleKey}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ enabled }),
+    }),
+  runAutomationNow: () =>
+    request<{ executed_at: string; results: Array<{ rule_key: string; affected: number; message: string }> }>(
+      '/automation/run',
+      { method: 'POST' },
+    ),
+  getPaymentLinks: () => request<import('../types/chitfund').PaymentLink[]>('/integrations/payment-links'),
+  getDispatches: () => request<import('../types/chitfund').NotificationDispatch[]>('/integrations/dispatches'),
+  sendPaymentReminder: (installmentId: number, channel: 'WHATSAPP' | 'SMS' = 'WHATSAPP') =>
+    request<{ dispatch: import('../types/chitfund').NotificationDispatch; link: import('../types/chitfund').PaymentLink }>(
+      `/integrations/payment-links/${installmentId}`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ channel, send: true }),
+      },
+    ),
+  simulateUpiWebhook: (link_code: string) =>
+    request<{ link_code: string; gateway_ref: string; receipt_no: string; paid_amount: number }>(
+      '/integrations/webhooks/upi/simulate',
+      {
+        method: 'POST',
+        body: JSON.stringify({ link_code }),
+      },
+    ),
+};
+
+export function formatINR(amount: number): string {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+export function formatCompactINR(amount: number): string {
+  if (amount >= 10_000_000) return `₹${(amount / 10_000_000).toFixed(2)} Cr`;
+  if (amount >= 100_000) return `₹${(amount / 100_000).toFixed(2)} L`;
+  return formatINR(amount);
+}

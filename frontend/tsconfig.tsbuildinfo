@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/layout.tsx","./src/lib/api.ts","./src/types/chitfund.ts","./src/views/auctionsview.tsx","./src/views/automationview.tsx","./src/views/groupsview.tsx","./src/views/membersview.tsx","./src/views/overviewview.tsx","./src/views/paymentsview.tsx"],"version":"5.9.3"}

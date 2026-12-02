@@ -1,0 +1,351 @@
+import { Plus, UserPlus, Users, X } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { api, formatCompactINR, formatINR } from '../lib/api';
+import type { ChitGroup, Member } from '../types/chitfund';
+
+interface GroupsViewProps {
+  groups: ChitGroup[];
+  members: Member[];
+  onRefresh: () => Promise<void>;
+}
+
+export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
+  const [showCreate, setShowCreate] = useState(false);
+  const [enrollGroup, setEnrollGroup] = useState<ChitGroup | null>(null);
+  const [selectedMemberId, setSelectedMemberId] = useState<number>(members[0]?.id ?? 0);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  const [form, setForm] = useState({
+    name: '',
+    chit_value: 500000,
+    total_members: 20,
+    commission_rate: 5,
+    auction_day: 10,
+    grace_days: 5,
+    late_fee_percent: 2,
+    start_date: '2026-12-01',
+  });
+
+  async function handleCreate(e: FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
+    setError('');
+    try {
+      await api.createGroup({
+        ...form,
+        chit_value: Number(form.chit_value),
+        total_members: Number(form.total_members),
+        commission_rate: Number(form.commission_rate),
+        auction_day: Number(form.auction_day),
+        grace_days: Number(form.grace_days),
+        late_fee_percent: Number(form.late_fee_percent),
+      });
+      setShowCreate(false);
+      setForm({ ...form, name: '' });
+      await onRefresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create group');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleEnroll(e: FormEvent) {
+    e.preventDefault();
+    if (!enrollGroup || !selectedMemberId) return;
+    setSubmitting(true);
+    setError('');
+    try {
+      await api.enrollMember(enrollGroup.id, selectedMemberId);
+      setEnrollGroup(null);
+      await onRefresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to enroll member');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="font-display text-xl font-bold text-white">Chit Fund Schemes</h2>
+          <p className="text-xs text-slate-400">
+            Manage active pools, cycle progress, foreman commission, and member slots.
+          </p>
+        </div>
+        <button
+          onClick={() => {
+            setError('');
+            setShowCreate(true);
+          }}
+          className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition shadow-lg shadow-emerald-500/20"
+        >
+          <Plus className="h-4 w-4" />
+          New Chit Group
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        {groups.map((g) => {
+          const progress = Math.min(100, Math.round((g.current_cycle / g.duration_months) * 100));
+          return (
+            <div
+              key={g.id}
+              className="rounded-2xl border border-slate-800/80 bg-slate-900/75 p-5 flex flex-col justify-between hover:border-slate-700 transition"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-2 mb-3">
+                  <div>
+                    <span className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                      {g.code}
+                    </span>
+                    <h3 className="font-display text-lg font-bold text-white">{g.name}</h3>
+                  </div>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                      g.status === 'ACTIVE'
+                        ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                        : 'bg-slate-800 text-slate-300'
+                    }`}
+                  >
+                    {g.status}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 my-4 rounded-xl bg-slate-950/60 border border-slate-800/70 p-3.5">
+                  <div>
+                    <div className="text-[11px] text-slate-400">Chit Value</div>
+                    <div className="font-display text-base font-bold text-emerald-400 tabular-nums">
+                      {formatCompactINR(g.chit_value)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-slate-400">Monthly Installment</div>
+                    <div className="font-display text-base font-bold text-white tabular-nums">
+                      {formatINR(g.monthly_installment)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-slate-400">Commission / Fee</div>
+                    <div className="text-xs font-semibold text-slate-200 tabular-nums">
+                      {g.commission_rate}% • {g.late_fee_percent}% late
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-slate-400">Auction Day</div>
+                    <div className="text-xs font-semibold text-slate-200 tabular-nums">
+                      {g.auction_day}th monthly
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5 mb-4">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-slate-400">
+                      Cycle {g.current_cycle} of {g.duration_months}
+                    </span>
+                    <span className="font-semibold text-cyan-300 tabular-nums">{progress}%</span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400"
+                      style={{ width: `${progress}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between pt-3 border-t border-slate-800/80">
+                <div className="flex items-center gap-1.5 text-xs text-slate-300 tabular-nums">
+                  <Users className="h-3.5 w-3.5 text-slate-400" />
+                  {g.enrolled_members} / {g.total_members} slots filled
+                </div>
+                {g.status === 'ACTIVE' && g.enrolled_members < g.total_members && (
+                  <button
+                    onClick={() => {
+                      setError('');
+                      setSelectedMemberId(members[0]?.id ?? 0);
+                      setEnrollGroup(g);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition"
+                  >
+                    <UserPlus className="h-3.5 w-3.5" />
+                    Enroll
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Create Group Modal */}
+      {showCreate && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-display text-lg font-bold text-white">Create New Chit Group</h3>
+              <button onClick={() => setShowCreate(false)} className="text-slate-400 hover:text-white">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            {error && (
+              <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                {error}
+              </div>
+            )}
+            <form onSubmit={handleCreate} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">Group Name</label>
+                <input
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder="e.g. Emerald 15L Wealth"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white focus:border-emerald-500 focus:outline-hidden"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1">Chit Value (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    min={50000}
+                    step={10000}
+                    value={form.chit_value}
+                    onChange={(e) => setForm({ ...form, chit_value: Number(e.target.value) })}
+                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white focus:border-emerald-500 focus:outline-hidden"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1">Total Members / Months</label>
+                  <input
+                    type="number"
+                    required
+                    min={4}
+                    max={100}
+                    value={form.total_members}
+                    onChange={(e) => setForm({ ...form, total_members: Number(e.target.value) })}
+                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white focus:border-emerald-500 focus:outline-hidden"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1">Commission %</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={form.commission_rate}
+                    onChange={(e) => setForm({ ...form, commission_rate: Number(e.target.value) })}
+                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1">Auction Day</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={28}
+                    value={form.auction_day}
+                    onChange={(e) => setForm({ ...form, auction_day: Number(e.target.value) })}
+                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1">Start Date</label>
+                  <input
+                    type="date"
+                    value={form.start_date}
+                    onChange={(e) => setForm({ ...form, start_date: e.target.value })}
+                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                  />
+                </div>
+              </div>
+              <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 text-xs text-slate-400">
+                Auto-computed base installment:{' '}
+                <span className="font-bold text-emerald-400 tabular-nums">
+                  {formatINR(Math.round(form.chit_value / Math.max(1, form.total_members)))}
+                </span>{' '}
+                / month • Cycle 1 auction opens automatically.
+              </div>
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowCreate(false)}
+                  className="rounded-xl border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+                >
+                  {submitting ? 'Creating...' : 'Create Group'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Enroll Member Modal */}
+      {enrollGroup && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-display text-lg font-bold text-white">
+                Enroll Member in {enrollGroup.name}
+              </h3>
+              <button onClick={() => setEnrollGroup(null)} className="text-slate-400 hover:text-white">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            {error && (
+              <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                {error}
+              </div>
+            )}
+            <form onSubmit={handleEnroll} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">Select Member</label>
+                <select
+                  value={selectedMemberId}
+                  onChange={(e) => setSelectedMemberId(Number(e.target.value))}
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
+                >
+                  {members.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.full_name} ({m.kyc_status} • Score {m.reliability_score})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setEnrollGroup(null)}
+                  className="rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+                >
+                  {submitting ? 'Enrolling...' : 'Confirm Enrollment'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
