@@ -7,7 +7,7 @@
     "build:backend": "npm --prefix backend run build",
     "build:frontend": "npm --prefix frontend run build",
     "build": "npm run build:backend && npm run build:frontend",
-    "render:build": "npm --prefix backend install && npm --prefix backend run build && npm --prefix frontend install --include=dev && npm --prefix frontend run build",
+    "render:build": "npm --prefix backend install --include=dev && npm --prefix backend run build && npm --prefix frontend install --include=dev && npm --prefix frontend run build",
     "start": "node backend/dist/server.js"
   }
 }
