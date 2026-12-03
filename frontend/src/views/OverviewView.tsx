@@ -81,14 +81,14 @@ export function OverviewView({ data, onNavigate }: OverviewViewProps) {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 min-w-0">
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {statCards.map((card) => {
           const Icon = card.icon;
           return (
             <div
               key={card.label}
-              className={`rounded-xl border border-slate-200 border-t-3 ${card.borderAccent} bg-white p-5 shadow-xs hover:shadow-md transition`}
+              className={`min-w-0 rounded-xl border border-slate-200 border-t-3 ${card.borderAccent} bg-white p-4 sm:p-5 shadow-xs hover:shadow-md transition`}
             >
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -112,8 +112,8 @@ export function OverviewView({ data, onNavigate }: OverviewViewProps) {
         })}
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="xl:col-span-2 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+        <div className="xl:col-span-2 min-w-0 rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
             <div>
               <h2 className="font-display text-base font-bold text-slate-900">
@@ -166,7 +166,7 @@ export function OverviewView({ data, onNavigate }: OverviewViewProps) {
                     color: '#0f172a',
                     boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.12)',
                   }}
-                  formatter={(value: number) => [formatINR(value), '']}
+                  formatter={(value: number, name: string) => [formatINR(value), name]}
                 />
                 <Area
                   type="monotone"
@@ -191,7 +191,7 @@ export function OverviewView({ data, onNavigate }: OverviewViewProps) {
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col justify-between">
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
@@ -254,7 +254,7 @@ export function OverviewView({ data, onNavigate }: OverviewViewProps) {
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+      <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Bot className="h-4 w-4 text-indigo-600" />
@@ -274,15 +274,15 @@ export function OverviewView({ data, onNavigate }: OverviewViewProps) {
           {recent_automation_logs.map((log) => (
             <div
               key={log.id}
-              className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5"
+              className="min-w-0 flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5"
             >
               <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-xs font-semibold text-slate-900 truncate">
                     {log.target_summary}
                   </span>
-                  <span className="rounded-md bg-indigo-50 border border-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                  <span className="rounded-md bg-indigo-50 border border-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 shrink-0">
                     {ACTION_LABELS[log.action_type] ?? log.action_type}
                   </span>
                 </div>

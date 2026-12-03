@@ -131,8 +131,8 @@ export function Layout({
   );
 
   return (
-    <div className="min-h-screen bg-[#F4F6F9] text-slate-900 flex">
-      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">{sidebarContent}</aside>
+    <div className="min-h-screen bg-[#F4F6F9] text-slate-900 flex overflow-x-hidden">
+      <aside className="hidden lg:block w-60 shrink-0 sticky top-0 h-screen">{sidebarContent}</aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
@@ -196,7 +196,7 @@ export function Layout({
           </div>
         </header>
 
-        <main className="flex-1 p-5 lg:p-8 max-w-[1440px] w-full mx-auto">{children}</main>
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-7 max-w-full">{children}</main>
       </div>
 
       {showGuide && (
