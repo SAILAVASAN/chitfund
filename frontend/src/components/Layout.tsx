@@ -8,7 +8,7 @@ import {
   LogOut,
   Menu,
   ReceiptIndianRupee,
-  Sparkles,
+  ShieldCheck,
   Users,
   X,
 } from 'lucide-react';
@@ -28,12 +28,12 @@ interface LayoutProps {
 }
 
 const NAV_ITEMS: Array<{ id: NavTab; label: string; icon: typeof LayoutDashboard; badge?: string }> = [
-  { id: 'overview', label: 'Executive Overview', icon: LayoutDashboard },
+  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'groups', label: 'Chit Groups', icon: Layers },
   { id: 'auctions', label: 'Live Auctions', icon: Gavel, badge: 'LIVE' },
   { id: 'payments', label: 'Collections & Ledger', icon: ReceiptIndianRupee },
   { id: 'members', label: 'Members & KYC', icon: Users },
-  { id: 'automation', label: 'Automation Center', icon: Bot },
+  { id: 'automation', label: 'Automation', icon: Bot },
 ];
 
 export function Layout({
@@ -48,22 +48,32 @@ export function Layout({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
 
+  const initials = user.name
+    .split(' ')
+    .slice(0, 2)
+    .map((n) => n[0])
+    .join('')
+    .toUpperCase();
+
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200 px-4 py-6">
+    <div className="flex h-full flex-col justify-between bg-[#0B1739] text-slate-200 px-4 py-6">
       <div>
         <div className="flex items-center gap-3 px-2 mb-8">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-500/25">
-            <Sparkles className="h-5 w-5" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500 text-white shadow-md shadow-indigo-500/30">
+            <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
-            <div className="font-display text-lg font-bold tracking-tight text-slate-900">
-              ChitFlow <span className="text-indigo-600">Pro</span>
+            <div className="font-display text-lg font-bold tracking-tight text-white">
+              ChitFlow <span className="text-indigo-300">Pro</span>
             </div>
-            <div className="text-[11px] font-medium text-slate-500">Wealth & Auction OS</div>
+            <div className="text-[11px] font-medium text-slate-400">Business & Auction Suite</div>
           </div>
         </div>
 
-        <nav className="space-y-1.5">
+        <div className="px-2 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          Main Menu
+        </div>
+        <nav className="space-y-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -74,18 +84,22 @@ export function Layout({
                   onTabChange(item.id);
                   setMobileOpen(false);
                 }}
-                className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
+                className={`w-full flex items-center justify-between rounded-lg px-3 py-2.5 text-[13px] font-medium transition-all ${
                   active
-                    ? 'bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-2xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent'
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'text-slate-300 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <span className="flex items-center gap-3">
-                  <Icon className={`h-4 w-4 ${active ? 'text-indigo-600' : 'text-slate-400'}`} />
+                  <Icon className={`h-4 w-4 ${active ? 'text-white' : 'text-slate-400'}`} />
                   {item.label}
                 </span>
                 {item.badge && (
-                  <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold tracking-wider text-indigo-700">
+                  <span
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wider ${
+                      active ? 'bg-white/20 text-white' : 'bg-emerald-500/20 text-emerald-300'
+                    }`}
+                  >
                     {item.badge}
                   </span>
                 )}
@@ -95,21 +109,21 @@ export function Layout({
         </nav>
       </div>
 
-      <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/80 to-violet-50/70 p-4">
-        <div className="flex items-center gap-2 text-xs font-semibold text-indigo-700 mb-1.5">
+      <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+        <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300 mb-1.5">
           <Activity className="h-3.5 w-3.5 animate-pulse" />
-          Auto-Engine Active
+          Auto-Engine Running
         </div>
-        <p className="text-xs text-slate-600 leading-relaxed mb-3">
-          Grace penalties, WhatsApp/SMS reminders & dividend cycles run automatically.
+        <p className="text-[11px] text-slate-300 leading-relaxed mb-3">
+          Late fees, WhatsApp reminders & cycle dues are automated.
         </p>
         {user.role === 'ADMIN' && (
           <button
             onClick={onRunAutomation}
             disabled={runningAutomation}
-            className="w-full rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-2 text-xs font-semibold text-white hover:opacity-95 transition disabled:opacity-50 shadow-xs"
+            className="w-full rounded-lg bg-indigo-500 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-400 transition disabled:opacity-50"
           >
-            {runningAutomation ? 'Running Cycle...' : 'Run Automation Now'}
+            {runningAutomation ? 'Running...' : 'Run Automation Now'}
           </button>
         )}
       </div>
@@ -117,18 +131,18 @@ export function Layout({
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex">
-      <aside className="hidden lg:block w-68 shrink-0 sticky top-0 h-screen">{sidebarContent}</aside>
+    <div className="min-h-screen bg-[#F4F6F9] text-slate-900 flex">
+      <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">{sidebarContent}</aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs" onClick={() => setMobileOpen(false)} />
-          <div className="relative z-10 w-72 h-full">{sidebarContent}</div>
+          <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" onClick={() => setMobileOpen(false)} />
+          <div className="relative z-10 w-68 h-full">{sidebarContent}</div>
         </div>
       )}
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/90 backdrop-blur-md px-5 py-3.5 lg:px-8">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white px-5 py-3 lg:px-8 shadow-2xs">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
@@ -137,49 +151,48 @@ export function Layout({
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
             <div>
-              <h1 className="font-display text-lg font-bold text-slate-900 capitalize">
+              <h1 className="font-display text-lg font-bold text-slate-900">
                 {NAV_ITEMS.find((n) => n.id === activeTab)?.label}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <div className="hidden md:flex items-center gap-1.5 mr-1">
-              <button
-                onClick={() => onTabChange('auctions')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition"
-              >
-                <Gavel className="h-3.5 w-3.5" />
-                Live Auction
-              </button>
-              <button
-                onClick={() => onTabChange('payments')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-xs font-semibold text-violet-700 hover:bg-violet-100 transition"
-              >
-                <ReceiptIndianRupee className="h-3.5 w-3.5" />
-                Collect Dues
-              </button>
-            </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => onTabChange('auctions')}
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition shadow-xs"
+            >
+              <Gavel className="h-3.5 w-3.5" />
+              Open Auction Room
+            </button>
+
             <button
               onClick={() => setShowGuide(true)}
               title="Quick Guide"
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition"
             >
-              <HelpCircle className="h-3.5 w-3.5 text-indigo-600" />
-              <span className="hidden sm:inline">Guide</span>
+              <HelpCircle className="h-3.5 w-3.5 text-slate-500" />
+              <span className="hidden md:inline">Help</span>
             </button>
-            <div className="hidden xl:flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              {user.name} ({user.role})
+
+            <div className="h-6 w-px bg-slate-200 hidden sm:block" />
+
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700">
+                {initials}
+              </div>
+              <div className="hidden md:block leading-tight">
+                <div className="text-xs font-semibold text-slate-900">{user.name.split(' (')[0]}</div>
+                <div className="text-[10px] font-medium text-slate-500">{user.role}</div>
+              </div>
+              <button
+                onClick={onLogout}
+                title="Sign Out"
+                className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
             </div>
-            <button
-              onClick={onLogout}
-              title="Sign Out"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign Out
-            </button>
           </div>
         </header>
 
@@ -187,7 +200,7 @@ export function Layout({
       </div>
 
       {showGuide && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
           <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -200,22 +213,22 @@ export function Layout({
             </div>
             <div className="space-y-3 text-xs text-slate-600 leading-relaxed">
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <span className="font-bold text-indigo-700">1. Chit Groups:</span> Create a new chit scheme, set commission & grace days, and enroll members. Cycle 1 opens automatically.
+                <span className="font-bold text-slate-900">1. Chit Groups:</span> Create a new chit scheme, set commission &amp; grace days, and enroll members. Cycle 1 opens automatically.
               </div>
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <span className="font-bold text-violet-700">2. Live Auctions:</span> Place bids, preview dividends in real time, settle the cycle (auto-generates next month&apos;s dues), and verify guarantor surety before payout.
+                <span className="font-bold text-slate-900">2. Live Auctions:</span> Place bids, preview dividends in real time, settle the cycle, and verify guarantor surety before payout.
               </div>
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <span className="font-bold text-emerald-700">3. Collections & UPI Links:</span> Collect payments in 1 click, send WhatsApp UPI links, download PDF receipts, or export CSV registers.
+                <span className="font-bold text-slate-900">3. Collections &amp; UPI Links:</span> Collect payments in 1 click, send WhatsApp UPI links, download PDF receipts, or export CSV registers.
               </div>
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <span className="font-bold text-amber-700">4. Member Self-Service:</span> Sign out and choose <strong>Member</strong> on the login screen to preview how members bid and pay from their phone.
+                <span className="font-bold text-slate-900">4. Member Self-Service:</span> Sign out and choose <strong>Member Portal</strong> on the login screen to preview how members bid and pay from their phone.
               </div>
             </div>
             <div className="flex justify-end">
               <button
                 onClick={() => setShowGuide(false)}
-                className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-xs font-bold text-white hover:opacity-95"
+                className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
               >
                 Got it
               </button>

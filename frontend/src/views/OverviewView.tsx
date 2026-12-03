@@ -26,6 +26,14 @@ interface OverviewViewProps {
   onNavigate: (tab: NavTab) => void;
 }
 
+const ACTION_LABELS: Record<string, string> = {
+  SCORE_UPDATED: 'Credit Score Sync',
+  REMINDER_SENT: 'WhatsApp Reminder',
+  PENALTY_APPLIED: 'Late Fee Applied',
+  CYCLE_GENERATED: 'Cycle Generated',
+  AUTO_RECONCILED: 'UPI Reconciled',
+};
+
 export function OverviewView({ data, onNavigate }: OverviewViewProps) {
   const { kpis, monthly_trend, open_auctions, recent_automation_logs } = data;
 
@@ -34,29 +42,41 @@ export function OverviewView({ data, onNavigate }: OverviewViewProps) {
       label: 'Active Chit AUM',
       value: formatCompactINR(kpis.total_aum),
       sub: `${kpis.active_groups} active of ${kpis.total_groups} groups`,
+      badge: 'Active',
+      badgeClass: 'bg-indigo-50 text-indigo-700',
+      borderAccent: 'border-t-indigo-600',
       icon: Wallet,
-      iconBg: 'bg-indigo-50 text-indigo-600 border-indigo-100',
+      iconClass: 'text-indigo-600 bg-indigo-50',
     },
     {
       label: 'Collection Rate',
       value: `${kpis.collection_rate}%`,
       sub: `${formatCompactINR(kpis.total_collected)} collected`,
+      badge: 'On Track',
+      badgeClass: 'bg-emerald-50 text-emerald-700',
+      borderAccent: 'border-t-emerald-500',
       icon: TrendingUp,
-      iconBg: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+      iconClass: 'text-emerald-600 bg-emerald-50',
     },
     {
-      label: 'Pending & Overdue',
+      label: 'Pending Dues',
       value: formatCompactINR(kpis.pending_dues),
       sub: `${formatINR(kpis.overdue_amount)} overdue`,
+      badge: kpis.overdue_amount > 0 ? 'Action Needed' : 'Clear',
+      badgeClass: kpis.overdue_amount > 0 ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700',
+      borderAccent: 'border-t-amber-500',
       icon: IndianRupee,
-      iconBg: 'bg-amber-50 text-amber-600 border-amber-100',
+      iconClass: 'text-amber-600 bg-amber-50',
     },
     {
       label: 'Foreman Commission',
       value: formatCompactINR(kpis.total_commission),
       sub: `${formatCompactINR(kpis.total_dividends_distributed)} dividends shared`,
+      badge: 'Settled',
+      badgeClass: 'bg-slate-100 text-slate-700',
+      borderAccent: 'border-t-violet-600',
       icon: Users,
-      iconBg: 'bg-violet-50 text-violet-600 border-violet-100',
+      iconClass: 'text-violet-600 bg-violet-50',
     },
   ];
 
@@ -68,43 +88,48 @@ export function OverviewView({ data, onNavigate }: OverviewViewProps) {
           return (
             <div
               key={card.label}
-              className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs hover:shadow-md transition"
+              className={`rounded-xl border border-slate-200 border-t-3 ${card.borderAccent} bg-white p-5 shadow-xs hover:shadow-md transition`}
             >
               <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                   {card.label}
                 </span>
-                <div className={`rounded-xl p-2 border ${card.iconBg}`}>
+                <div className={`rounded-lg p-2 ${card.iconClass}`}>
                   <Icon className="h-4 w-4" />
                 </div>
               </div>
-              <div className="font-display text-2xl font-bold text-slate-900 tabular-nums">
-                {card.value}
+              <div className="flex items-baseline justify-between gap-2">
+                <div className="font-display text-2xl font-bold text-slate-900 tabular-nums">
+                  {card.value}
+                </div>
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${card.badgeClass}`}>
+                  {card.badge}
+                </span>
               </div>
-              <div className="mt-1.5 text-xs text-slate-500 tabular-nums">{card.sub}</div>
+              <div className="mt-2 text-xs font-medium text-slate-600 tabular-nums">{card.sub}</div>
             </div>
           );
         })}
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="xl:col-span-2 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+        <div className="xl:col-span-2 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
             <div>
               <h2 className="font-display text-base font-bold text-slate-900">
-                Cashflow & Dividend Trajectory
+                Cashflow &amp; Dividend Trajectory
               </h2>
-              <p className="text-xs text-slate-500">
-                Monthly installment collections vs. auction payouts & member dividends
+              <p className="text-xs text-slate-500 mt-0.5">
+                Monthly installment collections vs. auction payouts
               </p>
             </div>
-            <div className="flex items-center gap-4 text-xs font-medium">
-              <span className="flex items-center gap-1.5 text-indigo-600">
+            <div className="flex items-center gap-4 text-xs font-semibold">
+              <span className="flex items-center gap-1.5 text-indigo-700">
                 <span className="h-2.5 w-2.5 rounded-full bg-indigo-600" />
                 Collections
               </span>
-              <span className="flex items-center gap-1.5 text-violet-500">
-                <span className="h-2.5 w-2.5 rounded-full bg-violet-500" />
+              <span className="flex items-center gap-1.5 text-emerald-700">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
                 Payouts
               </span>
             </div>
@@ -115,18 +140,18 @@ export function OverviewView({ data, onNavigate }: OverviewViewProps) {
               <AreaChart data={monthly_trend} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="gradCollected" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.25} />
+                    <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.22} />
                     <stop offset="95%" stopColor="#4f46e5" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="gradPayouts" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.18} />
+                    <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="month" stroke="#64748b" fontSize={12} tickLine={false} axisLine={false} />
+                <XAxis dataKey="month" stroke="#475569" fontSize={12} tickLine={false} axisLine={false} />
                 <YAxis
-                  stroke="#64748b"
+                  stroke="#475569"
                   fontSize={12}
                   tickLine={false}
                   axisLine={false}
@@ -135,11 +160,11 @@ export function OverviewView({ data, onNavigate }: OverviewViewProps) {
                 <Tooltip
                   contentStyle={{
                     backgroundColor: '#ffffff',
-                    borderColor: '#e2e8f0',
-                    borderRadius: '12px',
+                    borderColor: '#cbd5e1',
+                    borderRadius: '10px',
                     fontSize: '12px',
                     color: '#0f172a',
-                    boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.1)',
+                    boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.12)',
                   }}
                   formatter={(value: number) => [formatINR(value), '']}
                 />
@@ -156,7 +181,7 @@ export function OverviewView({ data, onNavigate }: OverviewViewProps) {
                   type="monotone"
                   dataKey="payouts"
                   name="Payouts"
-                  stroke="#8b5cf6"
+                  stroke="#10b981"
                   strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#gradPayouts)"
@@ -166,18 +191,18 @@ export function OverviewView({ data, onNavigate }: OverviewViewProps) {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs flex flex-col justify-between">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Gavel className="h-4 w-4 text-indigo-600" />
-                <h2 className="font-display text-base font-bold text-slate-900">Live Auctions</h2>
+                <h2 className="font-display text-base font-bold text-slate-900">Open Auctions</h2>
               </div>
               <button
                 onClick={() => onNavigate('auctions')}
-                className="text-xs font-semibold text-indigo-600 hover:text-indigo-500 flex items-center gap-1"
+                className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
               >
-                Bidding Room <ArrowUpRight className="h-3.5 w-3.5" />
+                View All <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
             </div>
 
@@ -191,20 +216,20 @@ export function OverviewView({ data, onNavigate }: OverviewViewProps) {
                   <div
                     key={auc.id}
                     onClick={() => onNavigate('auctions')}
-                    className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50/70 p-4 hover:border-indigo-300 hover:bg-indigo-50/30 transition"
+                    className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-3.5 hover:border-indigo-400 hover:bg-indigo-50/40 transition"
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-sm font-semibold text-slate-900">{auc.group_name}</span>
-                      <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-bold text-indigo-700">
+                      <span className="rounded-md bg-indigo-100 px-2 py-0.5 text-[11px] font-bold text-indigo-700">
                         Cycle {auc.cycle_number}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between text-xs text-slate-500 tabular-nums">
+                    <div className="flex items-center justify-between text-xs text-slate-600 tabular-nums">
                       <span>Pot: {formatCompactINR(auc.chit_value)}</span>
-                      <span>Top Discount: {formatINR(auc.bid_discount)}</span>
+                      <span>Top Bid: {formatINR(auc.bid_discount)}</span>
                     </div>
-                    <div className="mt-2 text-[11px] font-medium text-violet-700 tabular-nums">
-                      Est. Winner Payout: {formatINR(auc.winner_payout)}
+                    <div className="mt-1.5 text-xs font-semibold text-emerald-700 tabular-nums">
+                      Est. Payout: {formatINR(auc.winner_payout)}
                     </div>
                   </div>
                 ))
@@ -214,32 +239,32 @@ export function OverviewView({ data, onNavigate }: OverviewViewProps) {
 
           <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 flex items-center justify-between">
             <div>
-              <div className="text-xs font-semibold text-slate-900">KYC Compliance</div>
-              <div className="text-[11px] text-slate-500">
-                {kpis.verified_kyc} of {kpis.total_members} members verified
+              <div className="text-xs font-semibold text-slate-900">Member KYC Status</div>
+              <div className="text-xs text-slate-600">
+                {kpis.verified_kyc} of {kpis.total_members} verified
               </div>
             </div>
             <button
               onClick={() => onNavigate('members')}
-              className="rounded-lg bg-white border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+              className="rounded-lg bg-white border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
             >
-              Review
+              Manage
             </button>
           </div>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Bot className="h-4 w-4 text-violet-600" />
+            <Bot className="h-4 w-4 text-indigo-600" />
             <h2 className="font-display text-base font-bold text-slate-900">
-              Recent Automation Activity
+              Recent Activity
             </h2>
           </div>
           <button
             onClick={() => onNavigate('automation')}
-            className="text-xs font-semibold text-indigo-600 hover:text-indigo-500 flex items-center gap-1"
+            className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
           >
             Automation Center <ArrowUpRight className="h-3.5 w-3.5" />
           </button>
@@ -249,19 +274,21 @@ export function OverviewView({ data, onNavigate }: OverviewViewProps) {
           {recent_automation_logs.map((log) => (
             <div
               key={log.id}
-              className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-slate-50/60 p-3.5"
+              className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5"
             >
               <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
               <div className="min-w-0">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-xs font-semibold text-slate-900 truncate">
                     {log.target_summary}
                   </span>
-                  <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700">
-                    {log.action_type}
+                  <span className="rounded-md bg-indigo-50 border border-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                    {ACTION_LABELS[log.action_type] ?? log.action_type}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{log.details}</p>
+                <p className="text-xs text-slate-600 mt-1 line-clamp-2">
+                  {(log.details ?? '').replace(/^\[(SCHEDULER|MANUAL)\]\s*/, '')}
+                </p>
               </div>
             </div>
           ))}
