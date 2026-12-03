@@ -2,6 +2,7 @@ import {
   Activity,
   Bot,
   Gavel,
+  HelpCircle,
   Layers,
   LayoutDashboard,
   LogOut,
@@ -45,6 +46,7 @@ export function Layout({
   children,
 }: LayoutProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
 
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between bg-slate-900/95 border-r border-slate-800/80 px-4 py-6">
@@ -144,8 +146,32 @@ export function Layout({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+          <div className="flex items-center gap-2.5">
+            <div className="hidden md:flex items-center gap-1.5 mr-1">
+              <button
+                onClick={() => onTabChange('auctions')}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 transition"
+              >
+                <Gavel className="h-3.5 w-3.5" />
+                Live Auction
+              </button>
+              <button
+                onClick={() => onTabChange('payments')}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20 transition"
+              >
+                <ReceiptIndianRupee className="h-3.5 w-3.5" />
+                Collect Dues
+              </button>
+            </div>
+            <button
+              onClick={() => setShowGuide(true)}
+              title="Quick Guide"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"
+            >
+              <HelpCircle className="h-3.5 w-3.5 text-cyan-400" />
+              <span className="hidden sm:inline">Guide</span>
+            </button>
+            <div className="hidden xl:flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
               {user.name} ({user.role})
             </div>
@@ -162,6 +188,44 @@ export function Layout({
 
         <main className="flex-1 p-5 lg:p-8 max-w-[1440px] w-full mx-auto">{children}</main>
       </div>
+
+      {showGuide && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <HelpCircle className="h-5 w-5 text-emerald-400" />
+                <h3 className="font-display text-lg font-bold text-white">Quick Start Guide</h3>
+              </div>
+              <button onClick={() => setShowGuide(false)} className="text-slate-400 hover:text-white">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="space-y-3 text-xs text-slate-300 leading-relaxed">
+              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                <span className="font-bold text-emerald-300">1. Chit Groups:</span> Create a new chit scheme, set commission & grace days, and enroll members. Cycle 1 opens automatically.
+              </div>
+              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                <span className="font-bold text-cyan-300">2. Live Auctions:</span> Place bids, preview dividends in real time, settle the cycle (auto-generates next month&apos;s dues), and verify guarantor surety before payout.
+              </div>
+              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                <span className="font-bold text-amber-300">3. Collections & UPI Links:</span> Collect payments in 1 click, send WhatsApp UPI links, download PDF receipts, or export CSV registers.
+              </div>
+              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                <span className="font-bold text-violet-300">4. Member Self-Service:</span> Sign out and choose <strong>Member</strong> on the login screen to preview how members bid and pay from their phone.
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <button
+                onClick={() => setShowGuide(false)}
+                className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400"
+              >
+                Got it
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

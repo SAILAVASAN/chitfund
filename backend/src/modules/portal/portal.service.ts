@@ -100,3 +100,4 @@ export class PortalService {
     return this.integrations.getOrCreatePaymentLink(installmentId);
   }
 }
+

@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock, AlertTriangle, Download, Search, Printer, Send, Zap, X } from 'lucide-react';
+import { CheckCircle2, Clock, AlertTriangle, Copy, Download, Search, Printer, Send, Zap, X } from 'lucide-react';
 import { useState } from 'react';
 import { api, formatINR } from '../lib/api';
 import { downloadCSV, printPaymentReceipt } from '../lib/export';
@@ -238,11 +238,21 @@ export function PaymentsView({ installments, onRefresh }: PaymentsViewProps) {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3.5 text-xs text-emerald-200 space-y-1">
+            <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3.5 text-xs text-emerald-200 space-y-1.5">
               <div>
                 Sent to <span className="font-bold">{activeLink.item.member_name}</span> ({activeLink.item.member_phone})
               </div>
-              <div className="font-mono text-emerald-300">{activeLink.link.short_url}</div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-emerald-300 truncate">{activeLink.link.short_url}</span>
+                <button
+                  type="button"
+                  onClick={() => navigator.clipboard?.writeText(activeLink.link.short_url)}
+                  className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2 py-1 text-[11px] font-semibold text-slate-200 hover:bg-slate-800 shrink-0"
+                >
+                  <Copy className="h-3 w-3" />
+                  Copy
+                </button>
+              </div>
               <div>Amount: <span className="font-bold">{formatINR(activeLink.link.amount)}</span> • Code: {activeLink.link.link_code}</div>
             </div>
             <div className="text-xs text-slate-400">

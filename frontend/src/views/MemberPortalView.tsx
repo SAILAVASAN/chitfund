@@ -192,6 +192,26 @@ export function MemberPortalView({ user, onLogout }: MemberPortalViewProps) {
               </div>
             </div>
 
+            {/* Quick-Action Due Banner */}
+            {data.installments.find((i) => i.status !== 'PAID') && (
+              <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/15 via-slate-900 to-emerald-500/10 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="text-xs sm:text-sm text-amber-100">
+                  <span className="font-bold text-amber-300">Action Needed:</span> You have{' '}
+                  <span className="font-bold text-white tabular-nums">{formatINR(data.summary.pending_dues)}</span>{' '}
+                  in pending dues. Pay in one tap to keep your reliability score high.
+                </div>
+                <button
+                  onClick={() => {
+                    const nextDue = data.installments.find((i) => i.status !== 'PAID');
+                    if (nextDue) handlePayNow(nextDue);
+                  }}
+                  className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400 transition"
+                >
+                  Pay Next Due Now
+                </button>
+              </div>
+            )}
+
             {/* Live Auctions Self-Bidding */}
             <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-6 space-y-4">
               <div className="flex items-center gap-2">
@@ -230,7 +250,46 @@ export function MemberPortalView({ user, onLogout }: MemberPortalViewProps) {
                             You have already won a previous cycle in this group.
                           </div>
                         ) : (
-                          <form onSubmit={(e) => handleBid(e, auc.id)} className="space-y-2">
+                          <form onSubmit={(e) => handleBid(e, auc.id)} className="space-y-2.5">
+                            {(() => {
+                              const minAllowed = Math.max(
+                                Math.round((auc.chit_value * auc.min_bid_percent) / 100),
+                                auc.bid_discount + 5000,
+                              );
+                              const maxAllowed = Math.round((auc.chit_value * auc.max_bid_percent) / 100);
+                              return (
+                                <>
+                                  <input
+                                    type="range"
+                                    min={minAllowed}
+                                    max={Math.max(minAllowed, maxAllowed)}
+                                    step={5000}
+                                    value={Math.min(maxAllowed, Math.max(minAllowed, bidVal))}
+                                    onChange={(e) =>
+                                      setBidAmounts({ ...bidAmounts, [auc.id]: Number(e.target.value) })
+                                    }
+                                    className="w-full accent-emerald-400 cursor-pointer"
+                                  />
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    {[5000, 10000, 25000].map((inc) => (
+                                      <button
+                                        key={inc}
+                                        type="button"
+                                        onClick={() =>
+                                          setBidAmounts({
+                                            ...bidAmounts,
+                                            [auc.id]: Math.min(maxAllowed, Math.max(minAllowed, bidVal + inc)),
+                                          })
+                                        }
+                                        className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-emerald-500/40 hover:text-emerald-300"
+                                      >
+                                        +₹{(inc / 1000).toFixed(0)}k
+                                      </button>
+                                    ))}
+                                  </div>
+                                </>
+                              );
+                            })()}
                             <div className="flex gap-2">
                               <input
                                 type="number"
@@ -260,6 +319,55 @@ export function MemberPortalView({ user, onLogout }: MemberPortalViewProps) {
                   })}
                 </div>
               )}
+            </div>
+
+            {/* My Enrolled Chit Groups */}
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/75 p-6 space-y-4">
+              <div className="flex items-center gap-2">
+                <Layers className="h-4 w-4 text-violet-400" />
+                <h2 className="font-display text-base font-bold text-white">My Chit Groups</h2>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {data.groups.map((g) => {
+                  const pct = Math.min(100, Math.round((g.current_cycle / g.duration_months) * 100));
+                  return (
+                    <div
+                      key={g.id}
+                      className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-2.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <div className="text-sm font-semibold text-white">{g.name}</div>
+                          <div className="text-[11px] text-slate-400">
+                            Ticket #{g.ticket_number} • Pot {formatCompactINR(g.chit_value)}
+                          </div>
+                        </div>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                            g.has_won
+                              ? 'bg-cyan-500/15 text-cyan-300'
+                              : 'bg-emerald-500/15 text-emerald-300'
+                          }`}
+                        >
+                          {g.has_won ? `Won Cycle ${g.won_cycle}` : 'Eligible to Bid'}
+                        </span>
+                      </div>
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-[11px] text-slate-400 tabular-nums">
+                          <span>Cycle {g.current_cycle} of {g.duration_months}</span>
+                          <span>{pct}%</span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Installments & Receipts */}
@@ -302,11 +410,10 @@ export function MemberPortalView({ user, onLogout }: MemberPortalViewProps) {
                             </span>
                           ) : (
                             <span
-                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                                item.status === 'OVERDUE'
-                                  ? 'bg-rose-500/15 text-rose-300'
-                                  : 'bg-amber-500/15 text-amber-300'
-                              }`}
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${item.status === 'OVERDUE'
+                                ? 'bg-rose-500/15 text-rose-300'
+                                : 'bg-amber-500/15 text-amber-300'
+                                }`}
                             >
                               {item.status}
                             </span>
@@ -379,3 +486,4 @@ export function MemberPortalView({ user, onLogout }: MemberPortalViewProps) {
     </div>
   );
 }
+
