@@ -135,7 +135,7 @@ export function OverviewView({ data, onNavigate }: OverviewViewProps) {
             </div>
           </div>
 
-          <div className="h-72 w-full">
+          <div className="h-72 w-full min-w-0 overflow-hidden">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={monthly_trend} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                 <defs>
