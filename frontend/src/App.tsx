@@ -128,15 +128,15 @@ export function App() {
       runningAutomation={runningAutomation}
     >
       {toast && (
-        <div className="mb-5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-300">
+        <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
           {toast}
         </div>
       )}
 
       {error && (
-        <div className="mb-5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-300 flex items-center justify-between">
+        <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 flex items-center justify-between">
           <span>{error}</span>
-          <button onClick={loadAll} className="underline hover:text-white">
+          <button onClick={loadAll} className="underline hover:text-rose-900">
             Retry
           </button>
         </div>
@@ -145,7 +145,7 @@ export function App() {
       {loading || !overview ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 animate-pulse">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-32 rounded-2xl bg-slate-900 border border-slate-800" />
+            <div key={i} className="h-32 rounded-2xl bg-white border border-slate-200" />
           ))}
         </div>
       ) : (

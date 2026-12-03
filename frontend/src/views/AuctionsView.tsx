@@ -130,11 +130,10 @@ export function AuctionsView({ auctions, userRole, onRefresh }: AuctionsViewProp
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        {/* Left: Open Auctions Selector */}
-        <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-5 space-y-3">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-5 space-y-3 shadow-xs">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="font-display text-base font-bold text-white">Active Bidding Rooms</h2>
-            <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-300">
+            <h2 className="font-display text-base font-bold text-slate-900">Active Bidding Rooms</h2>
+            <span className="rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-xs font-bold text-indigo-700">
               {openAuctions.length} Open
             </span>
           </div>
@@ -150,18 +149,18 @@ export function AuctionsView({ auctions, userRole, onRefresh }: AuctionsViewProp
                 }}
                 className={`w-full text-left rounded-xl border p-4 transition ${
                   isSelected
-                    ? 'border-emerald-500/50 bg-emerald-500/10'
-                    : 'border-slate-800 bg-slate-950/60 hover:border-slate-700'
+                    ? 'border-indigo-500 bg-indigo-50/70 shadow-2xs'
+                    : 'border-slate-200 bg-slate-50/60 hover:border-indigo-300'
                 }`}
               >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="font-semibold text-sm text-white">{auc.group_name}</span>
-                  <span className="text-[11px] font-bold text-emerald-300">Cycle {auc.cycle_number}</span>
+                  <span className="font-semibold text-sm text-slate-900">{auc.group_name}</span>
+                  <span className="text-[11px] font-bold text-indigo-600">Cycle {auc.cycle_number}</span>
                 </div>
-                <div className="text-xs text-slate-400 tabular-nums">
+                <div className="text-xs text-slate-500 tabular-nums">
                   Pot: {formatCompactINR(auc.chit_value)} • Date: {auc.auction_date}
                 </div>
-                <div className="mt-2 text-xs font-medium text-cyan-300 tabular-nums">
+                <div className="mt-2 text-xs font-semibold text-violet-700 tabular-nums">
                   Current Top Discount: {formatINR(auc.bid_discount)}
                 </div>
               </button>
@@ -169,21 +168,20 @@ export function AuctionsView({ auctions, userRole, onRefresh }: AuctionsViewProp
           })}
         </div>
 
-        {/* Right: Live Auction Console */}
-        <div className="xl:col-span-2 rounded-2xl border border-slate-800/80 bg-slate-900/75 p-6">
+        <div className="xl:col-span-2 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
           {!activeAuction ? (
-            <div className="text-sm text-slate-400">No auctions available.</div>
+            <div className="text-sm text-slate-500">No auctions available.</div>
           ) : (
             <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <Gavel className="h-5 w-5 text-emerald-400" />
-                    <h2 className="font-display text-xl font-bold text-white">
+                    <Gavel className="h-5 w-5 text-indigo-600" />
+                    <h2 className="font-display text-xl font-bold text-slate-900">
                       {activeAuction.group_name} • Cycle {activeAuction.cycle_number}
                     </h2>
                   </div>
-                  <p className="text-xs text-slate-400 mt-1 tabular-nums">
+                  <p className="text-xs text-slate-500 mt-1 tabular-nums">
                     Chit Pot: {formatINR(activeAuction.chit_value)} • Allowed Discount:{' '}
                     {activeAuction.min_bid_percent}%–{activeAuction.max_bid_percent}%
                   </p>
@@ -193,7 +191,7 @@ export function AuctionsView({ auctions, userRole, onRefresh }: AuctionsViewProp
                   <button
                     onClick={handleSettle}
                     disabled={submitting}
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 py-2.5 text-sm font-bold text-slate-950 hover:opacity-95 transition shadow-lg shadow-emerald-500/20 disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-bold text-white hover:opacity-95 transition shadow-md shadow-indigo-600/20 disabled:opacity-50"
                   >
                     <Sparkles className="h-4 w-4" />
                     Settle & Auto-Generate Cycle
@@ -205,57 +203,55 @@ export function AuctionsView({ auctions, userRole, onRefresh }: AuctionsViewProp
                 <div
                   className={`rounded-xl border px-4 py-3 text-xs font-medium ${
                     message.type === 'ok'
-                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-                      : 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                      : 'border-rose-200 bg-rose-50 text-rose-700'
                   }`}
                 >
                   {message.text}
                 </div>
               )}
 
-              {/* Live Auto-Calculator Summary */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-                  <div className="text-[11px] text-slate-400">Current Discount</div>
-                  <div className="font-display text-lg font-bold text-amber-300 tabular-nums">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                  <div className="text-[11px] text-slate-500">Current Discount</div>
+                  <div className="font-display text-lg font-bold text-amber-600 tabular-nums">
                     {formatINR(activeAuction.bid_discount)}
                   </div>
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-                  <div className="text-[11px] text-slate-400">Winner Payout</div>
-                  <div className="font-display text-lg font-bold text-emerald-400 tabular-nums">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                  <div className="text-[11px] text-slate-500">Winner Payout</div>
+                  <div className="font-display text-lg font-bold text-emerald-600 tabular-nums">
                     {formatINR(activeAuction.winner_payout)}
                   </div>
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-                  <div className="text-[11px] text-slate-400">Foreman Fee ({activeAuction.commission_rate}%)</div>
-                  <div className="font-display text-lg font-bold text-slate-200 tabular-nums">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                  <div className="text-[11px] text-slate-500">Foreman Fee ({activeAuction.commission_rate}%)</div>
+                  <div className="font-display text-lg font-bold text-slate-900 tabular-nums">
                     {formatINR(activeAuction.foreman_commission)}
                   </div>
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5">
-                  <div className="text-[11px] text-slate-400">Dividend / Member</div>
-                  <div className="font-display text-lg font-bold text-cyan-400 tabular-nums">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                  <div className="text-[11px] text-slate-500">Dividend / Member</div>
+                  <div className="font-display text-lg font-bold text-indigo-600 tabular-nums">
                     {formatINR(activeAuction.dividend_per_member)}
                   </div>
                 </div>
               </div>
 
-              {/* Place Bid Form */}
               {activeAuction.status === 'OPEN' && (
                 <form
                   onSubmit={handlePlaceBid}
-                  className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 space-y-4"
+                  className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4 space-y-4"
                 >
-                  <div className="flex items-center gap-2 text-xs font-semibold text-white">
-                    <TrendingDown className="h-4 w-4 text-emerald-400" />
+                  <div className="flex items-center gap-2 text-xs font-semibold text-indigo-900">
+                    <TrendingDown className="h-4 w-4 text-indigo-600" />
                     Place Reverse Auction Bid (Higher Discount = Lower Payout)
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <select
                       value={bidderId}
                       onChange={(e) => setBidderId(Number(e.target.value))}
-                      className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white"
+                      className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900"
                     >
                       {activeAuction.eligible_members.map((m) => (
                         <option key={m.id} value={m.id}>
@@ -268,26 +264,25 @@ export function AuctionsView({ auctions, userRole, onRefresh }: AuctionsViewProp
                       step={5000}
                       value={bidDiscount}
                       onChange={(e) => setBidDiscount(Number(e.target.value))}
-                      className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white tabular-nums"
+                      className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 tabular-nums"
                     />
                     <button
                       type="submit"
                       disabled={submitting || activeAuction.eligible_members.length === 0}
-                      className="rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+                      className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-50"
                     >
                       Submit Bid
                     </button>
                   </div>
-                  <div className="text-[11px] text-slate-400 tabular-nums">
-                    Live Preview: Winner gets <span className="text-emerald-300 font-semibold">{formatINR(previewWinnerPayout)}</span> •
-                    Every member saves <span className="text-cyan-300 font-semibold">{formatINR(previewDividendPerMember)}</span> on next installment.
+                  <div className="text-[11px] text-slate-600 tabular-nums">
+                    Live Preview: Winner gets <span className="text-emerald-700 font-semibold">{formatINR(previewWinnerPayout)}</span> •
+                    Every member saves <span className="text-indigo-700 font-semibold">{formatINR(previewDividendPerMember)}</span> on next installment.
                   </div>
                 </form>
               )}
 
-              {/* Bid Leaderboard */}
               <div>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
                   Bid Leaderboard ({activeAuction.bids.length})
                 </h3>
                 <div className="space-y-2">
@@ -297,24 +292,24 @@ export function AuctionsView({ auctions, userRole, onRefresh }: AuctionsViewProp
                     activeAuction.bids.map((b, idx) => (
                       <div
                         key={b.id}
-                        className="flex items-center justify-between rounded-xl border border-slate-800/80 bg-slate-950/50 px-4 py-2.5"
+                        className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5"
                       >
                         <div className="flex items-center gap-3">
                           <span
                             className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                              idx === 0 ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-300'
+                              idx === 0 ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'
                             }`}
                           >
                             {idx + 1}
                           </span>
                           <div>
-                            <div className="text-sm font-medium text-white">{b.member_name}</div>
-                            <div className="text-[11px] text-slate-400">Ticket #{b.ticket_number ?? '-'}</div>
+                            <div className="text-sm font-medium text-slate-900">{b.member_name}</div>
+                            <div className="text-[11px] text-slate-500">Ticket #{b.ticket_number ?? '-'}</div>
                           </div>
                         </div>
                         <div className="text-right tabular-nums">
-                          <div className="text-sm font-bold text-emerald-400">{formatINR(b.bid_discount)}</div>
-                          <div className="text-[11px] text-slate-400">discount</div>
+                          <div className="text-sm font-bold text-indigo-600">{formatINR(b.bid_discount)}</div>
+                          <div className="text-[11px] text-slate-500">discount</div>
                         </div>
                       </div>
                     ))
@@ -326,18 +321,17 @@ export function AuctionsView({ auctions, userRole, onRefresh }: AuctionsViewProp
         </div>
       </div>
 
-      {/* Settled Auction History & Surety Disbursement */}
-      <div className="rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6">
+      <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2">
-            <Award className="h-4 w-4 text-cyan-400" />
-            <h3 className="font-display text-base font-bold text-white">
+            <Award className="h-4 w-4 text-violet-600" />
+            <h3 className="font-display text-base font-bold text-slate-900">
               Settled Auctions & Surety Disbursement
             </h3>
           </div>
           <button
             onClick={handleExportRegister}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
           >
             <Download className="h-3.5 w-3.5" />
             Export Register CSV
@@ -346,7 +340,7 @@ export function AuctionsView({ auctions, userRole, onRefresh }: AuctionsViewProp
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-800 text-xs uppercase text-slate-400">
+              <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
                 <th className="pb-3 font-semibold">Group</th>
                 <th className="pb-3 font-semibold">Cycle</th>
                 <th className="pb-3 font-semibold">Prized Winner</th>
@@ -356,32 +350,32 @@ export function AuctionsView({ auctions, userRole, onRefresh }: AuctionsViewProp
                 <th className="pb-3 font-semibold text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70 tabular-nums">
+            <tbody className="divide-y divide-slate-100 tabular-nums">
               {settledAuctions.map((a) => (
-                <tr key={a.id} className="hover:bg-slate-800/30">
-                  <td className="py-3 font-medium text-white">{a.group_name}</td>
-                  <td className="py-3 text-slate-300">Cycle {a.cycle_number}</td>
-                  <td className="py-3 text-emerald-300">
+                <tr key={a.id} className="hover:bg-slate-50/80">
+                  <td className="py-3 font-medium text-slate-900">{a.group_name}</td>
+                  <td className="py-3 text-slate-600">Cycle {a.cycle_number}</td>
+                  <td className="py-3 text-emerald-700 font-medium">
                     <span className="inline-flex items-center gap-1.5">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       {a.winner_name ?? 'Settled'}
                     </span>
                   </td>
-                  <td className="py-3 text-right text-cyan-300">{formatINR(a.dividend_per_member)}</td>
-                  <td className="py-3 text-right font-semibold text-white">{formatINR(a.winner_payout)}</td>
+                  <td className="py-3 text-right text-indigo-600 font-medium">{formatINR(a.dividend_per_member)}</td>
+                  <td className="py-3 text-right font-semibold text-slate-900">{formatINR(a.winner_payout)}</td>
                   <td className="py-3">
                     {a.payout_status === 'DISBURSED' && (
-                      <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                      <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
                         DISBURSED
                       </span>
                     )}
                     {a.payout_status === 'SURETY_VERIFIED' && (
-                      <span className="rounded-full bg-cyan-500/15 px-2.5 py-0.5 text-[11px] font-bold text-cyan-300">
+                      <span className="rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">
                         SURETY VERIFIED ({a.surety_name})
                       </span>
                     )}
                     {a.payout_status === 'PENDING_SURETY' && (
-                      <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-300">
+                      <span className="rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-[11px] font-bold text-amber-700">
                         PENDING SURETY
                       </span>
                     )}
@@ -390,7 +384,7 @@ export function AuctionsView({ auctions, userRole, onRefresh }: AuctionsViewProp
                     {userRole === 'ADMIN' && a.payout_status === 'PENDING_SURETY' && (
                       <button
                         onClick={() => setSuretyTarget(a)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 text-xs font-semibold text-amber-300 hover:bg-amber-500/25"
+                        className="inline-flex items-center gap-1 rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1 text-xs font-semibold text-amber-700 hover:bg-amber-100"
                       >
                         <ShieldCheck className="h-3.5 w-3.5" />
                         Verify Surety
@@ -400,13 +394,13 @@ export function AuctionsView({ auctions, userRole, onRefresh }: AuctionsViewProp
                       <button
                         onClick={() => handleDisburse(a.id)}
                         disabled={submitting}
-                        className="rounded-lg bg-emerald-500 px-3 py-1 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+                        className="rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-1 text-xs font-semibold text-white hover:opacity-95"
                       >
                         Disburse Payout
                       </button>
                     )}
                     {a.payout_status === 'DISBURSED' && (
-                      <span className="text-xs text-slate-400">{a.surety_name ?? 'Completed'}</span>
+                      <span className="text-xs text-slate-500">{a.surety_name ?? 'Completed'}</span>
                     )}
                   </td>
                 </tr>
@@ -417,20 +411,20 @@ export function AuctionsView({ auctions, userRole, onRefresh }: AuctionsViewProp
       </div>
 
       {suretyTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-display text-lg font-bold text-white">
+              <h3 className="font-display text-lg font-bold text-slate-900">
                 Verify Guarantor / Surety
               </h3>
-              <button onClick={() => setSuretyTarget(null)} className="text-slate-400 hover:text-white">
+              <button onClick={() => setSuretyTarget(null)} className="text-slate-400 hover:text-slate-700">
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <p className="text-xs text-slate-400 mb-4">
+            <p className="text-xs text-slate-500 mb-4">
               {suretyTarget.group_name} (Cycle {suretyTarget.cycle_number}) • Winner:{' '}
-              <span className="text-white font-semibold">{suretyTarget.winner_name}</span> • Payout:{' '}
-              <span className="text-emerald-400 font-semibold">{formatINR(suretyTarget.winner_payout)}</span>
+              <span className="text-slate-900 font-semibold">{suretyTarget.winner_name}</span> • Payout:{' '}
+              <span className="text-emerald-700 font-semibold">{formatINR(suretyTarget.winner_payout)}</span>
             </p>
             <form onSubmit={handleVerifySurety} className="space-y-3.5">
               <input
@@ -438,27 +432,27 @@ export function AuctionsView({ auctions, userRole, onRefresh }: AuctionsViewProp
                 placeholder="Guarantor / Surety Full Name"
                 value={suretyName}
                 onChange={(e) => setSuretyName(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900"
               />
               <input
                 required
                 placeholder="Guarantor Phone (+91 ...)"
                 value={suretyPhone}
                 onChange={(e) => setSuretyPhone(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900"
               />
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setSuretyTarget(null)}
-                  className="rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300"
+                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm text-slate-600"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+                  className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white hover:opacity-95"
                 >
                   {submitting ? 'Verifying...' : 'Confirm Surety'}
                 </button>

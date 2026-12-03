@@ -71,8 +71,8 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-xl font-bold text-white">Chit Fund Schemes</h2>
-          <p className="text-xs text-slate-400">
+          <h2 className="font-display text-xl font-bold text-slate-900">Chit Fund Schemes</h2>
+          <p className="text-xs text-slate-500">
             Manage active pools, cycle progress, foreman commission, and member slots.
           </p>
         </div>
@@ -81,7 +81,7 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
             setError('');
             setShowCreate(true);
           }}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition shadow-lg shadow-emerald-500/20"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white hover:opacity-95 transition shadow-md shadow-indigo-600/20"
         >
           <Plus className="h-4 w-4" />
           New Chit Group
@@ -94,7 +94,7 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
           return (
             <div
               key={g.id}
-              className="rounded-2xl border border-slate-800/80 bg-slate-900/75 p-5 flex flex-col justify-between hover:border-slate-700 transition"
+              className="rounded-2xl border border-slate-200/80 bg-white p-5 flex flex-col justify-between shadow-xs hover:shadow-md transition"
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-3">
@@ -102,41 +102,41 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
                     <span className="text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
                       {g.code}
                     </span>
-                    <h3 className="font-display text-lg font-bold text-white">{g.name}</h3>
+                    <h3 className="font-display text-lg font-bold text-slate-900">{g.name}</h3>
                   </div>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                       g.status === 'ACTIVE'
-                        ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                        : 'bg-slate-800 text-slate-300'
+                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        : 'bg-slate-100 text-slate-600'
                     }`}
                   >
                     {g.status}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 my-4 rounded-xl bg-slate-950/60 border border-slate-800/70 p-3.5">
+                <div className="grid grid-cols-2 gap-3 my-4 rounded-xl bg-slate-50 border border-slate-200/70 p-3.5">
                   <div>
-                    <div className="text-[11px] text-slate-400">Chit Value</div>
-                    <div className="font-display text-base font-bold text-emerald-400 tabular-nums">
+                    <div className="text-[11px] text-slate-500">Chit Value</div>
+                    <div className="font-display text-base font-bold text-indigo-600 tabular-nums">
                       {formatCompactINR(g.chit_value)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-slate-400">Monthly Installment</div>
-                    <div className="font-display text-base font-bold text-white tabular-nums">
+                    <div className="text-[11px] text-slate-500">Monthly Installment</div>
+                    <div className="font-display text-base font-bold text-slate-900 tabular-nums">
                       {formatINR(g.monthly_installment)}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-slate-400">Commission / Fee</div>
-                    <div className="text-xs font-semibold text-slate-200 tabular-nums">
+                    <div className="text-[11px] text-slate-500">Commission / Fee</div>
+                    <div className="text-xs font-semibold text-slate-700 tabular-nums">
                       {g.commission_rate}% • {g.late_fee_percent}% late
                     </div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-slate-400">Auction Day</div>
-                    <div className="text-xs font-semibold text-slate-200 tabular-nums">
+                    <div className="text-[11px] text-slate-500">Auction Day</div>
+                    <div className="text-xs font-semibold text-slate-700 tabular-nums">
                       {g.auction_day}th monthly
                     </div>
                   </div>
@@ -144,22 +144,22 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
 
                 <div className="space-y-1.5 mb-4">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-slate-400">
+                    <span className="text-slate-500">
                       Cycle {g.current_cycle} of {g.duration_months}
                     </span>
-                    <span className="font-semibold text-cyan-300 tabular-nums">{progress}%</span>
+                    <span className="font-semibold text-indigo-600 tabular-nums">{progress}%</span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400"
+                      className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-violet-500"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-slate-800/80">
-                <div className="flex items-center gap-1.5 text-xs text-slate-300 tabular-nums">
+              <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+                <div className="flex items-center gap-1.5 text-xs text-slate-600 tabular-nums">
                   <Users className="h-3.5 w-3.5 text-slate-400" />
                   {g.enrolled_members} / {g.total_members} slots filled
                 </div>
@@ -170,7 +170,7 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
                       setSelectedMemberId(members[0]?.id ?? 0);
                       setEnrollGroup(g);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition"
                   >
                     <UserPlus className="h-3.5 w-3.5" />
                     Enroll
@@ -182,35 +182,34 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
         })}
       </div>
 
-      {/* Create Group Modal */}
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-display text-lg font-bold text-white">Create New Chit Group</h3>
-              <button onClick={() => setShowCreate(false)} className="text-slate-400 hover:text-white">
+              <h3 className="font-display text-lg font-bold text-slate-900">Create New Chit Group</h3>
+              <button onClick={() => setShowCreate(false)} className="text-slate-400 hover:text-slate-700">
                 <X className="h-5 w-5" />
               </button>
             </div>
             {error && (
-              <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+              <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
                 {error}
               </div>
             )}
             <form onSubmit={handleCreate} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Group Name</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Group Name</label>
                 <input
                   required
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="e.g. Emerald 15L Wealth"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white focus:border-emerald-500 focus:outline-hidden"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-hidden"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Chit Value (₹)</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Chit Value (₹)</label>
                   <input
                     type="number"
                     required
@@ -218,11 +217,11 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
                     step={10000}
                     value={form.chit_value}
                     onChange={(e) => setForm({ ...form, chit_value: Number(e.target.value) })}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white focus:border-emerald-500 focus:outline-hidden"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Total Members / Months</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Total Members / Months</label>
                   <input
                     type="number"
                     required
@@ -230,45 +229,45 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
                     max={100}
                     value={form.total_members}
                     onChange={(e) => setForm({ ...form, total_members: Number(e.target.value) })}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white focus:border-emerald-500 focus:outline-hidden"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-hidden"
                   />
                 </div>
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Commission %</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Commission %</label>
                   <input
                     type="number"
                     step="0.5"
                     value={form.commission_rate}
                     onChange={(e) => setForm({ ...form, commission_rate: Number(e.target.value) })}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Auction Day</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Auction Day</label>
                   <input
                     type="number"
                     min={1}
                     max={28}
                     value={form.auction_day}
                     onChange={(e) => setForm({ ...form, auction_day: Number(e.target.value) })}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Start Date</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Start Date</label>
                   <input
                     type="date"
                     value={form.start_date}
                     onChange={(e) => setForm({ ...form, start_date: e.target.value })}
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900"
                   />
                 </div>
               </div>
-              <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-3 text-xs text-slate-400">
+              <div className="rounded-xl bg-indigo-50 border border-indigo-100 p-3 text-xs text-slate-600">
                 Auto-computed base installment:{' '}
-                <span className="font-bold text-emerald-400 tabular-nums">
+                <span className="font-bold text-indigo-700 tabular-nums">
                   {formatINR(Math.round(form.chit_value / Math.max(1, form.total_members)))}
                 </span>{' '}
                 / month • Cycle 1 auction opens automatically.
@@ -277,14 +276,14 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
                 <button
                   type="button"
                   onClick={() => setShowCreate(false)}
-                  className="rounded-xl border border-slate-700 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800"
+                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+                  className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-50"
                 >
                   {submitting ? 'Creating...' : 'Create Group'}
                 </button>
@@ -294,30 +293,29 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
         </div>
       )}
 
-      {/* Enroll Member Modal */}
       {enrollGroup && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-display text-lg font-bold text-white">
+              <h3 className="font-display text-lg font-bold text-slate-900">
                 Enroll Member in {enrollGroup.name}
               </h3>
-              <button onClick={() => setEnrollGroup(null)} className="text-slate-400 hover:text-white">
+              <button onClick={() => setEnrollGroup(null)} className="text-slate-400 hover:text-slate-700">
                 <X className="h-5 w-5" />
               </button>
             </div>
             {error && (
-              <div className="mb-4 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+              <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
                 {error}
               </div>
             )}
             <form onSubmit={handleEnroll} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Select Member</label>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Select Member</label>
                 <select
                   value={selectedMemberId}
                   onChange={(e) => setSelectedMemberId(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900"
                 >
                   {members.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -330,14 +328,14 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
                 <button
                   type="button"
                   onClick={() => setEnrollGroup(null)}
-                  className="rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300"
+                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm text-slate-600"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+                  className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white hover:opacity-95"
                 >
                   {submitting ? 'Enrolling...' : 'Confirm Enrollment'}
                 </button>
