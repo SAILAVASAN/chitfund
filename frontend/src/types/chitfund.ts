@@ -1,10 +1,11 @@
-export type UserRole = 'ADMIN' | 'STAFF';
+export type UserRole = 'ADMIN' | 'STAFF' | 'MEMBER';
 
 export interface AuthUser {
   id: number;
   name: string;
   email: string;
   role: UserRole;
+  member_id?: number | null;
 }
 
 export interface OverviewData {
@@ -193,4 +194,39 @@ export interface NotificationDispatch {
   provider_mode: 'LIVE' | 'SANDBOX';
   delivery_status: 'SENT' | 'DELIVERED' | 'FAILED';
   created_at: string;
+}
+
+export interface MemberPortalData {
+  member: Member;
+  summary: {
+    total_paid: number;
+    total_dividend_saved: number;
+    pending_dues: number;
+    enrolled_groups: number;
+  };
+  groups: Array<
+    ChitGroup & {
+      ticket_number: number;
+      has_won: number;
+      won_cycle: number | null;
+    }
+  >;
+  open_auctions: Array<{
+    id: number;
+    group_id: number;
+    group_name: string;
+    group_code: string;
+    cycle_number: number;
+    auction_date: string;
+    chit_value: number;
+    total_members: number;
+    commission_rate: number;
+    min_bid_percent: number;
+    max_bid_percent: number;
+    bid_discount: number;
+    winner_payout: number;
+    ticket_number: number;
+    has_won: number;
+  }>;
+  installments: Installment[];
 }

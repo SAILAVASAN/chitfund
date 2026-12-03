@@ -5,13 +5,14 @@ import { env } from '../../config/env.js';
 import { getDb } from '../../db/database.js';
 import { AppError } from '../../middleware/errorHandler.js';
 
-export type UserRole = 'ADMIN' | 'STAFF';
+export type UserRole = 'ADMIN' | 'STAFF' | 'MEMBER';
 
 export interface AuthUser {
   id: number;
   name: string;
   email: string;
   role: UserRole;
+  member_id: number | null;
 }
 
 const loginSchema = z.object({
@@ -40,6 +41,7 @@ export function verifyToken(token: string): AuthUser {
       name: decoded.name,
       email: decoded.email,
       role: decoded.role,
+      member_id: decoded.member_id ?? null,
     };
   } catch (err) {
     if (err instanceof jwt.TokenExpiredError) {
@@ -54,9 +56,9 @@ export class AuthService {
     const parsed = loginSchema.parse(payload);
     const db = getDb();
     const user = db
-      .prepare('SELECT id, name, email, password_hash, role FROM users WHERE email = ?')
+      .prepare('SELECT id, name, email, password_hash, role, member_id FROM users WHERE email = ?')
       .get(parsed.email.toLowerCase().trim()) as
-      | { id: number; name: string; email: string; password_hash: string; role: UserRole }
+      | { id: number; name: string; email: string; password_hash: string; role: UserRole; member_id: number | null }
       | undefined;
 
     if (!user || !verifyPassword(parsed.password, user.password_hash)) {
@@ -68,6 +70,7 @@ export class AuthService {
       name: user.name,
       email: user.email,
       role: user.role,
+      member_id: user.member_id ?? null,
     };
     return { token: signToken(authUser), user: authUser };
   }

@@ -13,6 +13,7 @@ import { groupsRouter } from './modules/groups/groups.routes.js';
 import { integrationsRouter } from './modules/integrations/integrations.routes.js';
 import { membersRouter } from './modules/members/members.routes.js';
 import { paymentsRouter } from './modules/payments/payments.routes.js';
+import { portalRouter } from './modules/portal/portal.routes.js';
 
 export function createApp() {
   const app = express();
@@ -32,6 +33,7 @@ export function createApp() {
   app.use('/api/payments', requireAuth, paymentsRouter);
   app.use('/api/automation', requireAuth, automationRouter);
   app.use('/api/integrations', integrationsRouter);
+  app.use('/api/portal', portalRouter);
 
   const distCandidates = [
     path.resolve(process.cwd(), 'frontend', 'dist'),

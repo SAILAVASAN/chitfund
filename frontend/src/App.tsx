@@ -17,6 +17,7 @@ import { AuctionsView } from './views/AuctionsView';
 import { AutomationView } from './views/AutomationView';
 import { GroupsView } from './views/GroupsView';
 import { LoginView } from './views/LoginView';
+import { MemberPortalView } from './views/MemberPortalView';
 import { MembersView } from './views/MembersView';
 import { OverviewView } from './views/OverviewView';
 import { PaymentsView } from './views/PaymentsView';
@@ -40,7 +41,7 @@ export function App() {
   const [paymentLinks, setPaymentLinks] = useState<PaymentLink[]>([]);
 
   const loadAll = useCallback(async () => {
-    if (!user) {
+    if (!user || user.role === 'MEMBER') {
       setLoading(false);
       return;
     }
@@ -111,6 +112,10 @@ export function App() {
         }}
       />
     );
+  }
+
+  if (user.role === 'MEMBER') {
+    return <MemberPortalView user={user} onLogout={handleLogout} />;
   }
 
   return (

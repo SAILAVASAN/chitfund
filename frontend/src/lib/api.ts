@@ -134,6 +134,24 @@ export const api = {
         body: JSON.stringify({ link_code }),
       },
     ),
+  getPortalOverview: () => request<import('../types/chitfund').MemberPortalData>('/portal/me'),
+  placeMemberBid: (auctionId: number, bid_discount: number) =>
+    request(`/portal/auctions/${auctionId}/bid`, {
+      method: 'POST',
+      body: JSON.stringify({ bid_discount }),
+    }),
+  createMemberPayLink: (installmentId: number) =>
+    request<import('../types/chitfund').PaymentLink>(`/portal/installments/${installmentId}/pay-link`, {
+      method: 'POST',
+    }),
+  simulateMemberPayLink: (link_code: string) =>
+    request<{ link_code: string; gateway_ref: string; receipt_no: string; paid_amount: number }>(
+      '/portal/pay-link/simulate',
+      {
+        method: 'POST',
+        body: JSON.stringify({ link_code }),
+      },
+    ),
 };
 
 export function formatINR(amount: number): string {

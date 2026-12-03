@@ -137,6 +137,7 @@ function initSchema(db: DatabaseSync): void {
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
       role TEXT NOT NULL DEFAULT 'STAFF',
+      member_id INTEGER REFERENCES members(id) ON DELETE SET NULL,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
@@ -176,6 +177,11 @@ function initSchema(db: DatabaseSync): void {
     db.exec('ALTER TABLE auctions ADD COLUMN disbursed_at TEXT;');
     db.exec("UPDATE auctions SET payout_status = 'DISBURSED', surety_name = 'Verified Guarantor', disbursed_at = settled_at WHERE status = 'SETTLED' AND cycle_number <= 3;");
   }
+
+  const userCols = db.prepare('PRAGMA table_info(users)').all() as Array<{ name: string }>;
+  if (!userCols.some((c) => c.name === 'member_id')) {
+    db.exec('ALTER TABLE users ADD COLUMN member_id INTEGER REFERENCES members(id) ON DELETE SET NULL;');
+  }
 }
 
 export function hashPassword(password: string): string {
@@ -185,20 +191,24 @@ export function hashPassword(password: string): string {
 }
 
 function seedUsersIfEmpty(db: DatabaseSync): void {
-  const userRow = db.prepare('SELECT COUNT(*) AS count FROM users').get() as { count: number };
-  if (userRow.count > 0) return;
-
   const insertUser = db.prepare(
-    'INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)',
+    'INSERT OR IGNORE INTO users (name, email, password_hash, role, member_id) VALUES (?, ?, ?, ?, ?)',
   );
-  insertUser.run('Rajesh Khanna (Foreman)', 'admin@chitflow.in', hashPassword('admin123'), 'ADMIN');
-  insertUser.run('Neha Verma (Collection Agent)', 'agent@chitflow.in', hashPassword('agent123'), 'STAFF');
+  insertUser.run('Rajesh Khanna (Foreman)', 'admin@chitflow.in', hashPassword('admin123'), 'ADMIN', null);
+  insertUser.run('Neha Verma (Collection Agent)', 'agent@chitflow.in', hashPassword('agent123'), 'STAFF', null);
+
+  const memberExists = db.prepare('SELECT id FROM members WHERE id = 6').get() as { id: number } | undefined;
+  if (memberExists) {
+    insertUser.run('Ananya Kulkarni (Member)', 'member@chitflow.in', hashPassword('member123'), 'MEMBER', 6);
+  }
 }
 
 function seedIfEmpty(db: DatabaseSync): void {
-  seedUsersIfEmpty(db);
   const row = db.prepare('SELECT COUNT(*) AS count FROM chit_groups').get() as { count: number };
-  if (row.count > 0) return;
+  if (row.count > 0) {
+    seedUsersIfEmpty(db);
+    return;
+  }
 
   db.exec('BEGIN');
   try {

@@ -92,7 +92,7 @@ export function LoginView({ onLogin }: LoginViewProps) {
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
             Quick Demo Accounts
           </div>
-          <div className="grid grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <button
               type="button"
               onClick={() => {
@@ -101,8 +101,8 @@ export function LoginView({ onLogin }: LoginViewProps) {
               }}
               className="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-left hover:border-emerald-500/40 transition"
             >
-              <div className="text-xs font-bold text-emerald-300">Foreman (Admin)</div>
-              <div className="text-[10px] text-slate-400">Full access & payouts</div>
+              <div className="text-xs font-bold text-emerald-300">Admin</div>
+              <div className="text-[10px] text-slate-400">Foreman OS</div>
             </button>
             <button
               type="button"
@@ -112,8 +112,19 @@ export function LoginView({ onLogin }: LoginViewProps) {
               }}
               className="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-left hover:border-cyan-500/40 transition"
             >
-              <div className="text-xs font-bold text-cyan-300">Collection Agent</div>
-              <div className="text-[10px] text-slate-400">Collections & KYC</div>
+              <div className="text-xs font-bold text-cyan-300">Agent</div>
+              <div className="text-[10px] text-slate-400">Collections</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEmail('member@chitflow.in');
+                setPassword('member123');
+              }}
+              className="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-left hover:border-violet-500/40 transition"
+            >
+              <div className="text-xs font-bold text-violet-300">Member</div>
+              <div className="text-[10px] text-slate-400">Self-Service</div>
             </button>
           </div>
         </div>
