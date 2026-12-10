@@ -16,6 +16,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { api, formatCompactINR, formatINR } from '../lib/api';
 import { printPaymentReceipt } from '../lib/export';
 import type { AuthUser, Installment, MemberPortalData, PaymentLink } from '../types/chitfund';
+import { IntelligenceAssistant } from '../components/IntelligenceAssistant';
 
 interface MemberPortalViewProps {
   user: AuthUser;
@@ -103,12 +104,12 @@ export function MemberPortalView({ user, onLogout }: MemberPortalViewProps) {
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-950 text-amber-300 shadow-sm">
               <Sparkles className="h-4 w-4" />
             </div>
             <div>
               <div className="font-display text-base font-bold text-slate-900">
-                ChitFlow <span className="text-indigo-600">Member Portal</span>
+                ChitFlow <span className="text-emerald-700">Member Portal</span>
               </div>
               <div className="text-[11px] text-slate-500">{user.name}</div>
             </div>
@@ -192,7 +193,7 @@ export function MemberPortalView({ user, onLogout }: MemberPortalViewProps) {
             </div>
 
             {data.installments.find((i) => i.status !== 'PAID') && (
-              <div className="rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 via-white to-indigo-50 p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+              <div className="rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 via-white to-emerald-50 p-4 flex flex-wrap items-center justify-between gap-3 shadow-xs">
                 <div className="text-xs sm:text-sm text-slate-700">
                   <span className="font-bold text-amber-700">Action Needed:</span> You have{' '}
                   <span className="font-bold text-slate-900 tabular-nums">{formatINR(data.summary.pending_dues)}</span>{' '}
@@ -203,7 +204,7 @@ export function MemberPortalView({ user, onLogout }: MemberPortalViewProps) {
                     const nextDue = data.installments.find((i) => i.status !== 'PAID');
                     if (nextDue) handlePayNow(nextDue);
                   }}
-                  className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-xs font-bold text-white hover:opacity-95 transition"
+                  className="rounded-xl bg-emerald-800 px-4 py-2 text-xs font-bold text-white shadow-[0_8px_18px_rgba(6,95,70,.14)] hover:bg-emerald-900 transition"
                 >
                   Pay Next Due Now
                 </button>
@@ -300,7 +301,7 @@ export function MemberPortalView({ user, onLogout }: MemberPortalViewProps) {
                               <button
                                 type="submit"
                                 disabled={submittingId === auc.id}
-                                className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
+                                className="rounded-xl bg-emerald-800 px-4 py-2 text-xs font-bold text-white shadow-[0_8px_18px_rgba(6,95,70,.14)] hover:bg-emerald-900 transition"
                               >
                                 {submittingId === auc.id ? 'Bidding...' : 'Place Bid'}
                               </button>
@@ -428,7 +429,7 @@ export function MemberPortalView({ user, onLogout }: MemberPortalViewProps) {
                             <button
                               onClick={() => handlePayNow(item)}
                               disabled={submittingId === item.id}
-                              className="rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-1.5 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
+                              className="rounded-lg bg-emerald-800 px-4 py-2 text-xs font-bold text-white shadow-[0_8px_18px_rgba(6,95,70,.14)] hover:bg-emerald-900 transition"
                             >
                               {submittingId === item.id ? 'Generating...' : 'Pay via UPI'}
                             </button>
@@ -479,6 +480,7 @@ export function MemberPortalView({ user, onLogout }: MemberPortalViewProps) {
           </div>
         </div>
       )}
+      <IntelligenceAssistant mode="member" />
     </div>
   );
 }

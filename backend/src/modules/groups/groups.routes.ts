@@ -18,7 +18,7 @@ groupsRouter.post('/', requireRole('ADMIN'), (req, res) => {
   res.status(201).json({ success: true, data: created });
 });
 
-groupsRouter.post('/:id/enroll', (req, res) => {
+groupsRouter.post('/:id/enroll', requireRole('ADMIN', 'STAFF'), (req, res) => {
   const memberId = Number(req.body?.member_id);
   const updated = service.enrollMember(Number(req.params.id), memberId);
   res.json({ success: true, data: updated });

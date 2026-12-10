@@ -12,6 +12,15 @@ export function MembersView({ members, onRefresh }: MembersViewProps) {
   const [showAdd, setShowAdd] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [inviteResult, setInviteResult] = useState<{
+    member_name: string;
+    phone: string;
+    setup_url: string;
+    expires_in_minutes: number;
+    email_status: 'SENT' | 'SANDBOX' | 'FAILED';
+    message: string;
+  } | null>(null);
+  const [invitingId, setInvitingId] = useState<number | null>(null);
   const [form, setForm] = useState({
     full_name: '',
     phone: '',
@@ -37,6 +46,19 @@ export function MembersView({ members, onRefresh }: MembersViewProps) {
     }
   }
 
+  async function handleInvite(id: number) {
+    setInvitingId(id);
+    setError('');
+    try {
+      const result = await api.inviteMember(id);
+      setInviteResult(result);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create member invite');
+    } finally {
+      setInvitingId(null);
+    }
+  }
+
   async function handleVerifyKyc(id: number) {
     await api.updateMemberKyc(id, 'VERIFIED');
     await onRefresh();
@@ -46,17 +68,16 @@ export function MembersView({ members, onRefresh }: MembersViewProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-xl font-bold text-slate-900">Member Directory & KYC</h2>
-          <p className="text-xs text-slate-500">
-            Automated credit reliability scoring, PAN/KYC verification, and pending exposure.
-          </p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-700">Member management</p>
+          <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-slate-950">Member directory &amp; KYC</h2>
+          <p className="mt-1 text-xs text-slate-500">Review credit reliability, PAN/KYC verification, and outstanding exposure.</p>
         </div>
         <button
           onClick={() => {
             setError('');
             setShowAdd(true);
           }}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white hover:opacity-95 transition shadow-md shadow-indigo-600/20"
+          className="inline-flex items-center gap-2 rounded-xl bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white shadow-[0_8px_18px_rgba(6,95,70,.14)] hover:bg-emerald-900 transition"
         >
           <Plus className="h-4 w-4" />
           Add Member
@@ -74,6 +95,7 @@ export function MembersView({ members, onRefresh }: MembersViewProps) {
                 <th className="px-5 py-3.5 font-semibold">Reliability Score</th>
                 <th className="px-5 py-3.5 font-semibold text-right">Pending Dues</th>
                 <th className="px-5 py-3.5 font-semibold">KYC Status</th>
+                <th className="px-5 py-3.5 font-semibold text-right">Invite</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 tabular-nums">
@@ -126,12 +148,59 @@ export function MembersView({ members, onRefresh }: MembersViewProps) {
                       </button>
                     )}
                   </td>
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void handleInvite(m.id)}
+                        disabled={invitingId === m.id}
+                        className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+                      >
+                        {invitingId === m.id ? 'Sending...' : 'Invite'}
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </div>
+
+      {inviteResult && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-700">Secure invitation</p>
+                <h3 className="mt-1 font-display text-lg font-bold text-slate-950">Invite generated</h3>
+              </div>
+              <button type="button" onClick={() => setInviteResult(null)} className="text-slate-400 hover:text-slate-700">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className={`mt-4 rounded-xl border px-3 py-2 text-xs font-bold ${inviteResult.email_status === 'SENT' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : inviteResult.email_status === 'FAILED' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-amber-200 bg-amber-50 text-amber-700'}`}>
+              {inviteResult.email_status === 'SENT' ? 'Invite email sent' : inviteResult.email_status === 'FAILED' ? 'Email delivery failed — use the setup link manually' : 'SMTP not configured — use the setup link manually'}
+            </div>
+
+            <p className="mt-4 text-xs leading-5 text-slate-600">
+              Send this one-time setup link to <strong className="text-slate-900">{inviteResult.member_name}</strong>. It expires in {inviteResult.expires_in_minutes} minutes.
+            </p>
+
+            <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+              <p className="break-all font-mono text-[11px] text-emerald-800">{inviteResult.setup_url}</p>
+              <button
+                type="button"
+                onClick={() => void navigator.clipboard?.writeText(inviteResult.setup_url)}
+                className="mt-3 rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50"
+              >
+                Copy setup link
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {showAdd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">

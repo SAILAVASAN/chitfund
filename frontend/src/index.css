@@ -5,11 +5,13 @@
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     background-color: #f4f6f9;
     color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, .font-display {
-    font-family: 'TASA Orbiter', 'Inter', system-ui, sans-serif;
-    letter-spacing: -0.015em;
+    font-family: 'Manrope', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.025em;
   }
 
   code, .font-mono {
@@ -37,4 +39,281 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(100, 116, 139, 0.55);
+}
+
+@keyframes login-enter {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes login-content-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes login-ring {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.025); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+@keyframes login-glow {
+  0%, 100% { opacity: 0.35; transform: translate3d(0, 0, 0); }
+  50% { opacity: 0.72; transform: translate3d(12px, -8px, 0); }
+}
+
+@keyframes overview-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes workspace-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes automation-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes assistant-drawer-enter {
+  from { opacity: 0; transform: translateY(18px) translateX(8px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) translateX(0) scale(1); }
+}
+
+@keyframes assistant-drawer-exit {
+  from { opacity: 1; transform: translateY(0) translateX(0) scale(1); }
+  to { opacity: 0; transform: translateY(16px) translateX(8px) scale(.96); }
+}
+
+.login-card-enter {
+  animation: login-enter 700ms cubic-bezier(.2,.75,.25,1) both;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.login-content-enter {
+  animation: login-content-enter 600ms 180ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.login-motion-ring {
+  animation: login-ring 28s linear infinite;
+}
+
+.login-motion-glow {
+  animation: login-glow 8s ease-in-out infinite;
+}
+
+.login-card-enter:hover {
+  box-shadow: 0 38px 110px rgba(0, 0, 0, 0.48);
+}
+
+.overview-enter {
+  animation: overview-enter 500ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.overview-enter > section,
+.overview-enter > aside {
+  animation: overview-enter 520ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.workspace-page-enter {
+  animation: workspace-enter 420ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.automation-enter {
+  animation: automation-enter 480ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.assistant-drawer-enter {
+  transform-origin: bottom right;
+  animation: assistant-drawer-enter 260ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.assistant-drawer-exit {
+  transform-origin: bottom right;
+  animation: assistant-drawer-exit 220ms cubic-bezier(.4,0,1,1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-card-enter,
+  .login-content-enter,
+  .login-motion-ring,
+  .login-motion-glow,
+  .overview-enter,
+  .overview-enter > section,
+  .overview-enter > aside,
+  .workspace-page-enter,
+  .automation-enter,
+  .assistant-drawer-enter,
+  .assistant-drawer-exit {
+    animation: none !important;
+  }
+}
+
+/* Unified ChitFlow professional palette for existing and newly updated views */
+.bg-indigo-600,
+.bg-indigo-700,
+.from-indigo-600,
+.via-indigo-600 {
+  background-color: #065f46 !important;
+}
+
+.hover\:bg-indigo-700:hover,
+.hover\:bg-indigo-600:hover,
+.hover\:bg-indigo-50:hover,
+.hover\:bg-indigo-100:hover {
+  background-color: #ecfdf5 !important;
+}
+
+.from-violet-600,
+.to-violet-600,
+.to-violet-500,
+.via-violet-600,
+.bg-violet-600,
+.bg-violet-700 {
+  background-color: #047857 !important;
+}
+
+.text-indigo-600,
+.text-indigo-700,
+.text-indigo-800,
+.text-indigo-900,
+.text-violet-600,
+.text-violet-700,
+.text-violet-800,
+.text-violet-900 {
+  color: #047857 !important;
+}
+
+.border-indigo-100,
+.border-indigo-200,
+.border-indigo-300,
+.border-indigo-400,
+.border-indigo-500,
+.border-violet-100,
+.border-violet-200 {
+  border-color: #a7f3d0 !important;
+}
+
+.bg-indigo-50,
+.bg-indigo-50\/70,
+.bg-indigo-50\/40,
+.bg-indigo-100,
+.bg-violet-50,
+.bg-violet-100,
+.bg-purple-700,
+.via-purple-700 {
+  background-color: #ecfdf5 !important;
+}
+
+.shadow-indigo-600\/20,
+.shadow-indigo-600\/15 {
+  --tw-shadow-color: rgba(6,95,70,.16) !important;
+}
+
+.accent-indigo-600 {
+  accent-color: #047857;
+}
+
+/* Global ChitFlow design-system palette: applies consistently to every view */
+[class*="from-indigo-600"],
+[class*="via-indigo-600"],
+[class*="to-violet-600"],
+[class*="to-violet-500"] {
+  --tw-gradient-from: #065f46 var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(6 95 70 / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+
+[class*="to-violet-600"]:not([class*="from-"]),
+[class*="via-violet-600"] {
+  --tw-gradient-to: #047857 var(--tw-gradient-to-position) !important;
+}
+
+[class*="from-indigo-600"][class*="to-violet"] {
+  background-image: linear-gradient(to right, #065f46, #047857) !important;
+}
+
+[class*="from-indigo-600"][class*="via-violet"] {
+  background-image: linear-gradient(to right, #065f46, #047857) !important;
+}
+
+[class*="from-indigo-600"],
+[class*="via-indigo-600"] {
+  background-color: #065f46 !important;
+}
+
+[class*="to-violet-600"],
+[class*="to-violet-500"],
+[class*="bg-violet-"] {
+  background-color: #047857 !important;
+}
+
+[class*="text-indigo-"],
+[class*="text-violet-"] {
+  color: #047857 !important;
+}
+
+[class*="border-indigo-"],
+[class*="border-violet-"] {
+  border-color: #a7f3d0 !important;
+}
+
+[class*="bg-indigo-"] {
+  background-color: #ecfdf5 !important;
+}
+
+[class*="bg-indigo-600"] {
+  background-color: #065f46 !important;
+}
+
+[class*="bg-indigo-700"] {
+  background-color: #064e3b !important;
+}
+
+[class*="focus:border-indigo-"]:focus {
+  border-color: #059669 !important;
+}
+
+[class*="hover:border-indigo-"]:hover,
+[class*="hover:bg-indigo-"]:hover,
+[class*="hover:text-indigo-"]:hover {
+  border-color: #a7f3d0 !important;
+  background-color: #ecfdf5 !important;
+  color: #047857 !important;
+}
+
+[class*="shadow-indigo-"] {
+  --tw-shadow-color: rgba(6,95,70,.16) !important;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #059669 !important;
+  box-shadow: 0 0 0 3px rgba(16,185,129,.09) !important;
+}
+
+.automation-enter,
+.overview-enter,
+.workspace-page-enter,
+main.max-w-6xl.mx-auto {
+  animation: workspace-enter 420ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .automation-enter,
+  main.max-w-6xl.mx-auto {
+    animation: none !important;
+  }
 }

@@ -71,9 +71,14 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-xl font-bold text-slate-900">Chit Fund Schemes</h2>
-          <p className="text-xs text-slate-500">
-            Manage active pools, cycle progress, foreman commission, and member slots.
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-700">
+            Portfolio management
+          </p>
+          <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-slate-950">
+            Chit fund schemes
+          </h2>
+          <p className="mt-1 text-xs text-slate-500">
+            Manage pool values, cycle progress, commission, and member enrolments.
           </p>
         </div>
         <button
@@ -170,7 +175,7 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
                       setSelectedMemberId(members[0]?.id ?? 0);
                       setEnrollGroup(g);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white shadow-[0_8px_18px_rgba(6,95,70,.14)] hover:bg-emerald-900 transition"
                   >
                     <UserPlus className="h-3.5 w-3.5" />
                     Enroll

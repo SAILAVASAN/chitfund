@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { requireRole } from '../../middleware/authMiddleware.js';
 import { PaymentsService } from './payments.service.js';
 
 const service = new PaymentsService();
@@ -10,7 +11,7 @@ paymentsRouter.get('/', (req, res) => {
   res.json({ success: true, data: service.listInstallments({ status, groupId }) });
 });
 
-paymentsRouter.post('/:id/pay', (req, res) => {
+paymentsRouter.post('/:id/pay', requireRole('ADMIN', 'STAFF'), (req, res) => {
   const updated = service.recordPayment(Number(req.params.id), req.body);
   res.json({ success: true, data: updated });
 });

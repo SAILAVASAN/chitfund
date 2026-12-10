@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { AppError } from '../../middleware/errorHandler.js';
-import { requireAuth } from '../../middleware/authMiddleware.js';
+import { requireAuth, requireRole } from '../../middleware/authMiddleware.js';
 import { IntegrationsService } from '../integrations/integrations.service.js';
 import { PortalService } from './portal.service.js';
 
@@ -22,17 +22,17 @@ portalRouter.get('/me', (req, res) => {
   res.json({ success: true, data: service.getMemberPortal(getMemberId(req)) });
 });
 
-portalRouter.post('/auctions/:id/bid', (req, res) => {
+portalRouter.post('/auctions/:id/bid', requireRole('MEMBER'), (req, res) => {
   const updated = service.placeMemberBid(getMemberId(req), Number(req.params.id), req.body);
   res.status(201).json({ success: true, data: updated });
 });
 
-portalRouter.post('/installments/:id/pay-link', (req, res) => {
+portalRouter.post('/installments/:id/pay-link', requireRole('MEMBER'), (req, res) => {
   const link = service.createMemberPayLink(getMemberId(req), Number(req.params.id));
   res.status(201).json({ success: true, data: link });
 });
 
-portalRouter.post('/pay-link/simulate', (req, res) => {
+portalRouter.post('/pay-link/simulate', requireRole('MEMBER'), (req, res) => {
   getMemberId(req);
   const result = integrations.reconcileUpiWebhook({ link_code: req.body?.link_code });
   res.json({ success: true, data: result });

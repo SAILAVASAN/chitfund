@@ -1,17 +1,17 @@
 import {
   ArrowRight,
-  CheckCircle2,
+  BadgeCheck,
   Eye,
   EyeOff,
   Gavel,
-  IndianRupee,
+  Landmark,
   Lock,
   Mail,
   ShieldCheck,
-  Sparkles,
+  TrendingUp,
   Users,
 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type MouseEvent } from 'react';
 import { api, setStoredSession } from '../lib/api';
 import type { AuthUser } from '../types/chitfund';
 
@@ -21,45 +21,49 @@ interface LoginViewProps {
 
 const DEMO_ACCOUNTS = [
   {
-    label: 'Foreman (Admin)',
-    sub: 'Full Dashboard',
+    label: 'Administrator',
+    sub: 'Full control',
     email: 'admin@chitflow.in',
     pass: 'admin123',
-    ring: 'hover:border-indigo-400 hover:bg-indigo-50/70',
-    badge: 'text-indigo-600',
+    accent: 'from-amber-400 to-orange-500',
   },
   {
     label: 'Collection Agent',
-    sub: 'Dues & KYC',
+    sub: 'KYC & dues',
     email: 'agent@chitflow.in',
     pass: 'agent123',
-    ring: 'hover:border-violet-400 hover:bg-violet-50/70',
-    badge: 'text-violet-600',
+    accent: 'from-sky-400 to-cyan-500',
   },
   {
-    label: 'Member Portal',
-    sub: 'Bid & Pay UPI',
+    label: 'Member',
+    sub: 'Bid & pay',
     email: 'member@chitflow.in',
     pass: 'member123',
-    ring: 'hover:border-emerald-400 hover:bg-emerald-50/70',
-    badge: 'text-emerald-600',
+    accent: 'from-emerald-400 to-teal-500',
   },
 ];
 
 export function LoginView({ onLogin }: LoginViewProps) {
-  const [email, setEmail] = useState('admin@chitflow.in');
-  const [password, setPassword] = useState('admin123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [forgotMessage, setForgotMessage] = useState('');
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError('');
     try {
-      const res = await api.login(email, password);
+      const res = await api.login(email.trim(), password);
       setStoredSession(res.token, res.user);
+      if (!rememberMe) {
+        sessionStorage.setItem('chitflow_session_only', 'true');
+      } else {
+        sessionStorage.removeItem('chitflow_session_only');
+      }
       onLogin(res.user);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign in failed');
@@ -68,189 +72,201 @@ export function LoginView({ onLogin }: LoginViewProps) {
     }
   }
 
+  function selectDemoAccount(account: (typeof DEMO_ACCOUNTS)[number]) {
+    setEmail(account.email);
+    setPassword(account.pass);
+    setError('');
+  }
+
+  function handleCardMove(event: MouseEvent<HTMLElement>) {
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    const card = event.currentTarget;
+    const rect = card.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const rotateX = ((y / rect.height) - 0.5) * -3;
+    const rotateY = ((x / rect.width) - 0.5) * 3;
+
+    card.style.setProperty('--spotlight-x', `${x}px`);
+    card.style.setProperty('--spotlight-y', `${y}px`);
+    card.style.transform = `perspective(1400px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-2px)`;
+  }
+
+  function resetCardTransform(event: MouseEvent<HTMLElement>) {
+    event.currentTarget.style.transform = '';
+  }
+
+  async function handleForgotPassword() {
+    setError('');
+    setForgotMessage('');
+    if (!email) {
+      setError('Enter your email address before requesting password recovery.');
+      return;
+    }
+    try {
+      const result = await api.requestPasswordReset(email.trim());
+      setForgotMessage(result.message ?? 'Password reset instructions have been sent.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to request password recovery');
+    }
+  }
+
   return (
-    <div
-      className="min-h-screen bg-slate-50 flex items-center justify-center p-4 sm:p-6 lg:p-10 relative overflow-hidden"
-      style={{
-        backgroundImage:
-          'radial-gradient(circle at 15% 20%, rgba(99, 102, 241, 0.12), transparent 35%), radial-gradient(circle at 85% 80%, rgba(139, 92, 246, 0.14), transparent 35%), linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px)',
-        backgroundSize: '100% 100%, 100% 100%, 36px 36px, 36px 36px',
-      }}
-    >
-      <div className="relative z-10 w-full max-w-5xl rounded-3xl border border-slate-200/90 bg-white shadow-2xl shadow-indigo-950/10 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        {/* Left Chit-Fund Visual & Brand Showcase Panel */}
-        <div className="lg:col-span-6 relative bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 p-8 sm:p-10 flex flex-col justify-between text-white overflow-hidden">
-          {/* Subtle Decorative Rings */}
-          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full border border-white/15" />
-          <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full border border-white/10" />
-          <div className="pointer-events-none absolute -left-16 -bottom-16 h-56 w-56 rounded-full bg-white/5 blur-xl" />
+    <main className="relative min-h-screen overflow-hidden bg-[#091512] px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
+      <div className="pointer-events-none absolute -left-40 -top-40 h-[420px] w-[420px] rounded-full bg-emerald-500/10 blur-[100px]" />
+      <div className="pointer-events-none absolute -bottom-52 right-[-10%] h-[520px] w-[520px] rounded-full bg-amber-400/8 blur-[120px]" />
 
-          <div className="relative z-10">
-            <div className="inline-flex items-center gap-3 mb-7">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 text-white shadow-lg">
-                <Sparkles className="h-5 w-5" />
+      <div className="relative mx-auto flex min-h-[calc(100vh-40px)] max-w-[1180px] items-center lg:min-h-[calc(100vh-64px)]">
+        <section
+          onMouseMove={handleCardMove}
+          onMouseLeave={resetCardTransform}
+          className="login-card-enter grid w-full overflow-hidden rounded-[28px] border border-white/10 bg-white shadow-[0_30px_100px_rgba(0,0,0,.42)] lg:grid-cols-[1.08fr_.92fr]"
+        >
+          {/* Brand panel */}
+          <div className="relative hidden min-h-[680px] flex-col justify-between overflow-hidden bg-[linear-gradient(145deg,#12382d_0%,#0b2821_55%,#071b17_100%)] p-10 text-white lg:flex xl:p-12">
+            <div className="pointer-events-none absolute inset-0 opacity-60" style={{ background: 'radial-gradient(420px circle at var(--spotlight-x, 75%) var(--spotlight-y, 35%), rgba(251,191,36,.10), transparent 55%)' }} />
+            <div className="absolute inset-0 opacity-[0.08]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)', backgroundSize: '28px 28px' }} />
+            <div className="login-motion-ring absolute -right-32 top-20 h-80 w-80 rounded-full border border-amber-300/15" />
+            <div className="login-motion-ring absolute -right-16 top-36 h-48 w-48 rounded-full border border-amber-300/20" style={{ animationDirection: 'reverse', animationDuration: '22s' }} />
+            <div className="login-motion-glow absolute right-8 top-24 h-28 w-28 rounded-full bg-amber-300/10 blur-3xl" />
+
+            <div className="login-content-enter relative z-10">
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-300/30 bg-amber-300/10 text-amber-300 shadow-[0_12px_30px_rgba(0,0,0,.18)]">
+                  <Landmark className="h-6 w-6" />
+                </div>
+                <div>
+                  <div className="font-display text-[21px] font-bold tracking-tight">ChitFlow <span className="text-amber-300">Pro</span></div>
+                  <div className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.18em] text-emerald-100/60">Chit fund suite</div>
+                </div>
               </div>
+
+              <div className="mt-16 max-w-[470px]">
+                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-emerald-300/15 bg-emerald-300/8 px-3 py-1.5 text-[11px] font-semibold text-emerald-100">
+                  <BadgeCheck className="h-3.5 w-3.5 text-amber-300" />
+                  Trusted auction &amp; collection operations
+                </div>
+                <h1 className="font-display text-4xl font-bold leading-[1.12] tracking-tight xl:text-[46px]">
+                  Grow every chit cycle with complete clarity.
+                </h1>
+                <p className="mt-5 max-w-[430px] text-sm leading-7 text-emerald-50/70">
+                  Manage groups, auctions, collections and member payouts from one secure, beautifully organized workspace.
+                </p>
+              </div>
+
+              <div className="mt-10 grid max-w-[470px] grid-cols-3 gap-3">
+                <div className="rounded-2xl border border-white/10 bg-white/[0.055] p-4 backdrop-blur-sm">
+                  <Gavel className="h-5 w-5 text-amber-300" />
+                  <div className="mt-3 text-lg font-bold tabular-nums">Live</div>
+                  <div className="mt-1 text-[10px] text-emerald-100/60">Reverse auctions</div>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.055] p-4 backdrop-blur-sm">
+                  <TrendingUp className="h-5 w-5 text-emerald-300" />
+                  <div className="mt-3 text-lg font-bold tabular-nums">Smart</div>
+                  <div className="mt-1 text-[10px] text-emerald-100/60">Collections</div>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.055] p-4 backdrop-blur-sm">
+                  <Users className="h-5 w-5 text-sky-300" />
+                  <div className="mt-3 text-lg font-bold tabular-nums">Member</div>
+                  <div className="mt-1 text-[10px] text-emerald-100/60">Self-service portal</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-6 text-xs text-emerald-100/60">
+              <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-emerald-300" /> Secure role-based access</span>
+              <span>Built for Indian chit funds</span>
+            </div>
+          </div>
+
+          {/* Login panel */}
+          <div className="flex min-h-[620px] flex-col justify-center bg-white px-6 py-10 sm:px-10 lg:min-h-[680px] xl:px-14">
+            <div className="login-content-enter mx-auto w-full max-w-[420px]">
+              <div className="mb-8 lg:hidden">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-950 text-amber-300"><Landmark className="h-5 w-5" /></div>
+                  <div><div className="font-display text-lg font-bold text-slate-900">ChitFlow <span className="text-emerald-700">Pro</span></div><div className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Chit fund suite</div></div>
+                </div>
+              </div>
+
               <div>
-                <div className="font-display text-xl font-bold tracking-tight text-white">
-                  ChitFlow Pro
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">Welcome back</p>
+                <h2 className="font-display mt-2 text-[32px] font-bold tracking-tight text-slate-950">Sign in to your account</h2>
+                <p className="mt-2 text-sm leading-6 text-slate-500">Continue to your dashboard and member services.</p>
+              </div>
+
+              {error && (
+                <div role="alert" className="mt-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+                  {error}
                 </div>
-                <div className="text-[11px] font-medium text-indigo-100">
-                  Executive Chit Fund & Auction OS
+              )}
+              {forgotMessage && (
+                <div role="alert" className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+                  {forgotMessage}
                 </div>
-              </div>
-            </div>
+              )}
 
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white leading-snug mb-2.5">
-              Smart, Transparent Chit Fund Management.
-            </h2>
-            <p className="text-sm text-indigo-100/90 leading-relaxed mb-6">
-              Run live reverse auctions, automate monthly dividends & reminders, and empower members with instant UPI payments.
-            </p>
-
-            {/* Bespoke Chit-Fund Cycle Visual */}
-            <div className="rounded-2xl border border-white/20 bg-white/10 backdrop-blur-md p-4 mb-5 shadow-lg">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-100 mb-3">
-                Automated Monthly Chit Cycle
-              </div>
-              <div className="grid grid-cols-3 items-center gap-2 text-center">
-                <div className="rounded-xl bg-white/10 border border-white/15 p-2.5">
-                  <IndianRupee className="h-4 w-4 text-emerald-300 mx-auto mb-1" />
-                  <div className="font-display text-xs font-bold text-white tabular-nums">₹10L Pool</div>
-                  <div className="text-[10px] text-indigo-100">20 Members</div>
+              <form onSubmit={handleSubmit} className="mt-7 space-y-5" autoComplete="on">
+                <div>
+                  <label htmlFor="email" className="mb-2 block text-xs font-bold text-slate-700">Email address</label>
+                  <div className="relative">
+                    <Mail className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input id="email" name="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-3.5 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:ring-4 focus:ring-emerald-600/10" />
+                  </div>
                 </div>
-                <div className="relative rounded-xl bg-white/15 border border-white/25 p-2.5">
-                  <ArrowRight className="h-3 w-3 text-white/70 absolute -left-2.5 top-1/2 -translate-y-1/2 hidden sm:block" />
-                  <Gavel className="h-4 w-4 text-amber-300 mx-auto mb-1" />
-                  <div className="font-display text-xs font-bold text-white">Auction</div>
-                  <div className="text-[10px] text-indigo-100">Live Reverse Bid</div>
-                  <ArrowRight className="h-3 w-3 text-white/70 absolute -right-2.5 top-1/2 -translate-y-1/2 hidden sm:block" />
+
+                <div>
+                  <label htmlFor="password" className="mb-2 block text-xs font-bold text-slate-700">Password</label>
+                  <div className="relative">
+                    <Lock className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input id="password" name="password" type={showPassword ? 'text' : 'password'} required minLength={8} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter your password" className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-3.5 pl-11 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:ring-4 focus:ring-emerald-600/10" />
+                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label={showPassword ? 'Hide password' : 'Show password'}>
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
                 </div>
-                <div className="rounded-xl bg-white/10 border border-white/15 p-2.5">
-                  <Users className="h-4 w-4 text-cyan-300 mx-auto mb-1" />
-                  <div className="font-display text-xs font-bold text-white tabular-nums">Dividend</div>
-                  <div className="text-[10px] text-indigo-100">Auto-Shared</div>
+
+                <div className="flex items-center justify-between gap-3">
+                  <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-slate-600">
+                    <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="h-4 w-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600" />
+                    Keep me signed in
+                  </label>
+                  <button type="button" onClick={() => void handleForgotPassword()} className="text-xs font-bold text-emerald-700 hover:text-emerald-900">Forgot password?</button>
                 </div>
-              </div>
-            </div>
 
-            <div className="space-y-2 text-xs text-white/95">
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0" />
-                <span>WhatsApp/SMS Reminders + UPI Webhook Reconciliation</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-300 shrink-0" />
-                <span>Self-Service Member Portal & 1-Click PDF Receipts</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative z-10 mt-7 pt-4 border-t border-white/15 flex items-center justify-between text-[11px] text-indigo-100">
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
-              JWT Secured & Role-Based
-            </span>
-            <span>Surety & Compliance Ready</span>
-          </div>
-        </div>
-
-        {/* Right Crisp White Sign-In Form Panel */}
-        <div className="lg:col-span-6 p-8 sm:p-10 lg:p-12 flex flex-col justify-center bg-white">
-          <div className="mb-7">
-            <h1 className="font-display text-2xl font-bold text-slate-900">Hello Again!</h1>
-            <p className="text-xs text-slate-500 mt-1">
-              Sign in to access your Foreman Dashboard or Member Portal.
-            </p>
-          </div>
-
-          {error && (
-            <div className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Email Address
-              </label>
-              <div className="relative">
-                <Mail className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@company.com"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-hidden transition"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-11 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-hidden transition"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                <button type="submit" disabled={loading} className="group flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 py-3.5 text-sm font-bold text-white shadow-[0_12px_28px_rgba(6,95,70,.20)] transition hover:bg-emerald-900 hover:shadow-[0_16px_32px_rgba(6,95,70,.28)] disabled:cursor-not-allowed disabled:opacity-60">
+                  {loading ? (
+                    <><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> Signing in...</>
+                  ) : (
+                    <>Sign in securely <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></>
+                  )}
                 </button>
+              </form>
+
+              <div className="mt-8 border-t border-slate-100 pt-6">
+                <div className="mb-3 flex items-center justify-between">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Quick demo access</p>
+                  <p className="text-[10px] text-slate-400">Select a role</p>
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  {DEMO_ACCOUNTS.map((account) => {
+                    const selected = email === account.email;
+                    return (
+                      <button key={account.email} type="button" onClick={() => selectDemoAccount(account)} className={`group rounded-xl border p-3 text-left transition ${selected ? 'border-emerald-600 bg-emerald-50/70 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'}`}>
+                        <span className={`mb-2 block h-1.5 w-8 rounded-full bg-gradient-to-r ${account.accent}`} />
+                        <span className="block text-xs font-bold text-slate-800">{account.label}</span>
+                        <span className="mt-1 block text-[10px] text-slate-500">{account.sub}</span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3 text-sm font-bold text-white hover:opacity-95 transition shadow-lg shadow-indigo-600/25 disabled:opacity-50 mt-2"
-            >
-              {loading ? 'Signing in...' : 'Sign In'}
-            </button>
-          </form>
-
-          <div className="mt-7 pt-6 border-t border-slate-100 space-y-2.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              1-Click Demo Access
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {DEMO_ACCOUNTS.map((acc) => {
-                const selected = email === acc.email;
-                return (
-                  <button
-                    key={acc.email}
-                    type="button"
-                    onClick={() => {
-                      setEmail(acc.email);
-                      setPassword(acc.pass);
-                    }}
-                    className={`rounded-xl border px-3 py-2.5 text-left transition ${
-                      selected
-                        ? 'border-indigo-500 bg-indigo-50/70'
-                        : 'border-slate-200 bg-slate-50/70'
-                    } ${acc.ring}`}
-                  >
-                    <div className={`text-xs font-bold ${acc.badge}`}>{acc.label}</div>
-                    <div className="text-[10px] text-slate-500 mt-0.5">{acc.sub}</div>
-                  </button>
-                );
-              })}
+              <p className="mt-6 flex items-center justify-center gap-2 text-[11px] text-slate-400"><ShieldCheck className="h-3.5 w-3.5" /> Protected by encrypted authentication</p>
             </div>
           </div>
-        </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }

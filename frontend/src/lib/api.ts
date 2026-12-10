@@ -40,7 +40,17 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     headers,
   });
 
-  const body = await res.json();
+  const responseText = await res.text();
+  let body: { success?: boolean; data?: T; error?: { message?: string } };
+  try {
+    body = JSON.parse(responseText) as typeof body;
+  } catch {
+    throw new Error(
+      res.status >= 500
+        ? 'ChitFlow server is unavailable. Please try again.'
+        : 'Unexpected response from ChitFlow server. Please refresh and sign in again.',
+    );
+  }
   if (res.status === 401) {
     clearStoredSession();
   }
@@ -51,6 +61,11 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  requestPasswordReset: (email: string) =>
+    request<{ message: string; reset_token?: string; expires_in_minutes?: number }>('/auth/password-reset/request', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
   login: (email: string, password: string) =>
     request<{ token: string; user: AuthUser }>('/auth/login', {
       method: 'POST',
@@ -152,6 +167,15 @@ export const api = {
         body: JSON.stringify({ link_code }),
       },
     ),
+  chatWithIntelligence: (message: string) =>
+    request<{ reply: string; suggestions: string[]; mode: 'MEMBER' | 'OPERATIONS' | 'COLLECTION' }>('/intelligence/chat', {
+      method: 'POST',
+      body: JSON.stringify({ message }),
+    }),
+  inviteMember: (id: number) =>
+    request<{ member_id: number; member_name: string; phone: string; email: string; setup_url: string; setup_token?: string; expires_in_minutes: number; email_status: 'SENT' | 'SANDBOX' | 'FAILED'; message: string }>(`/members/${id}/invite`, {
+      method: 'POST',
+    }),
 };
 
 export function formatINR(amount: number): string {

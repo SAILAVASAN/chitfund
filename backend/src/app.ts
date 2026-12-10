@@ -14,12 +14,19 @@ import { integrationsRouter } from './modules/integrations/integrations.routes.j
 import { membersRouter } from './modules/members/members.routes.js';
 import { paymentsRouter } from './modules/payments/payments.routes.js';
 import { portalRouter } from './modules/portal/portal.routes.js';
+import { intelligenceRouter } from './modules/intelligence/intelligence.routes.js';
+import { auditRouter } from './modules/integrations/audit.routes.js';
+import { backupRouter } from './modules/integrations/backup.routes.js';
 
 export function createApp() {
   const app = express();
 
   app.use(cors({ origin: env.corsOrigin }));
-  app.use(express.json());
+  app.use(express.json({
+    verify: (req, _res, buffer) => {
+      (req as express.Request & { rawBody?: Buffer }).rawBody = Buffer.from(buffer);
+    },
+  }));
 
   app.get('/api/health', (_req, res) => {
     res.json({ success: true, status: 'ok', timestamp: new Date().toISOString() });
@@ -34,6 +41,9 @@ export function createApp() {
   app.use('/api/automation', requireAuth, automationRouter);
   app.use('/api/integrations', integrationsRouter);
   app.use('/api/portal', portalRouter);
+  app.use('/api/intelligence', intelligenceRouter);
+  app.use('/api/audit', requireAuth, auditRouter);
+  app.use('/api/backups', requireAuth, backupRouter);
 
   const distCandidates = [
     path.resolve(process.cwd(), 'frontend', 'dist'),

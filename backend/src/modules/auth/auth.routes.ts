@@ -1,15 +1,55 @@
 import { Router } from 'express';
-import { requireAuth } from '../../middleware/authMiddleware.js';
+import { requireAuth, requireRole } from '../../middleware/authMiddleware.js';
 import { AuthService } from './auth.service.js';
 
 const service = new AuthService();
 export const authRouter = Router();
 
 authRouter.post('/login', (req, res) => {
-  const result = service.login(req.body);
+  const result = service.login(req.body, req.ip);
   res.json({ success: true, data: result });
 });
 
 authRouter.get('/me', requireAuth, (req, res) => {
   res.json({ success: true, data: req.user });
+});
+
+authRouter.post(
+  '/register',
+  requireAuth,
+  requireRole('ADMIN'),
+  (req, res) => {
+    const result = service.register(req.body);
+    res.status(201).json({ success: true, data: result });
+  }
+);
+
+authRouter.post(
+  '/reset-password',
+  requireAuth,
+  requireRole('ADMIN'),
+  (req, res) => {
+    const result = service.resetPassword(req.body);
+    res.json({ success: true, data: result });
+  }
+);
+
+authRouter.post('/accounts', requireAuth, requireRole('ADMIN'), (req, res) => {
+  const result = service.createAccount(req.body, req.user);
+  res.status(201).json({ success: true, data: result });
+});
+
+authRouter.post('/password-reset/request', (req, res) => {
+  const result = service.requestPasswordReset(req.body);
+  res.json({ success: true, data: result });
+});
+
+authRouter.post('/password-reset/complete', (req, res) => {
+  const result = service.resetPassword(req.body);
+  res.json({ success: true, data: result });
+});
+
+authRouter.post('/member/setup', (req, res) => {
+  const result = service.setupMemberAccount(req.body);
+  res.json({ success: true, data: result });
 });

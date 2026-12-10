@@ -166,6 +166,50 @@ function initSchema(db: DatabaseSync): void {
       delivery_status TEXT NOT NULL DEFAULT 'DELIVERED',
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    CREATE TABLE IF NOT EXISTS payment_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      provider TEXT NOT NULL,
+      provider_event_id TEXT NOT NULL UNIQUE,
+      provider_payment_id TEXT,
+      payment_link_id INTEGER REFERENCES payment_links(id) ON DELETE SET NULL,
+      installment_id INTEGER REFERENCES installments(id) ON DELETE SET NULL,
+      amount INTEGER,
+      status TEXT NOT NULL,
+      payload_json TEXT,
+      processed_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS password_reset_tokens (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      token_hash TEXT NOT NULL UNIQUE,
+      expires_at TEXT NOT NULL,
+      used_at TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS audit_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      actor_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      actor_email TEXT,
+      action TEXT NOT NULL,
+      entity_type TEXT,
+      entity_id TEXT,
+      status TEXT NOT NULL DEFAULT 'SUCCESS',
+      details TEXT,
+      ip_address TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS login_attempts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT NOT NULL UNIQUE,
+      failed_attempts INTEGER NOT NULL DEFAULT 0,
+      locked_until TEXT,
+      last_attempt_at TEXT,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 
   const cols = db.prepare('PRAGMA table_info(auctions)').all() as Array<{ name: string }>;
@@ -181,6 +225,15 @@ function initSchema(db: DatabaseSync): void {
   const userCols = db.prepare('PRAGMA table_info(users)').all() as Array<{ name: string }>;
   if (!userCols.some((c) => c.name === 'member_id')) {
     db.exec('ALTER TABLE users ADD COLUMN member_id INTEGER REFERENCES members(id) ON DELETE SET NULL;');
+  }
+
+  const paymentLinkCols = db.prepare('PRAGMA table_info(payment_links)').all() as Array<{ name: string }>;
+  const paymentLinkNames = new Set(paymentLinkCols.map((column) => column.name));
+  if (!paymentLinkNames.has('provider')) {
+    db.exec("ALTER TABLE payment_links ADD COLUMN provider TEXT NOT NULL DEFAULT 'UPI_DEMO';");
+  }
+  if (!paymentLinkNames.has('provider_link_id')) {
+    db.exec('ALTER TABLE payment_links ADD COLUMN provider_link_id TEXT;');
   }
 }
 

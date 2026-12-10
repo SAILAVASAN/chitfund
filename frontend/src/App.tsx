@@ -21,8 +21,22 @@ import { MemberPortalView } from './views/MemberPortalView';
 import { MembersView } from './views/MembersView';
 import { OverviewView } from './views/OverviewView';
 import { PaymentsView } from './views/PaymentsView';
+import { MemberSetupView } from './views/MemberSetupView';
 
 export function App() {
+  const setupMatch = window.location.pathname.match(/^\/setup\/([^/]+)$/);
+  if (setupMatch?.[1]) {
+    return (
+      <MemberSetupView
+        token={setupMatch[1]}
+        onComplete={() => {
+          window.history.replaceState({}, '', '/');
+          window.location.reload();
+        }}
+      />
+    );
+  }
+
   const [user, setUser] = useState<AuthUser | null>(() => getStoredSession()?.user ?? null);
   const [activeTab, setActiveTab] = useState<NavTab>('overview');
   const [loading, setLoading] = useState(true);
