@@ -472,6 +472,7 @@ function seedIfEmpty(db: DatabaseSync): void {
     insertLog.run('AUTO_RELIABILITY', 'SCORE_UPDATED', 'All Active Members (10)', 'SUCCESS', 'Updated reliability index; 8 members rated 85+.');
 
     db.exec('COMMIT');
+    seedUsersIfEmpty(db);
   } catch (err) {
     db.exec('ROLLBACK');
     throw err;
