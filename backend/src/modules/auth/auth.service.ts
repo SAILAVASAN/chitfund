@@ -16,9 +16,17 @@ export interface AuthUser {
 }
 
 const loginSchema = z.object({
-  email: z.string().trim().email().transform((email) => email.toLowerCase()),
+  email: z.string().trim().min(3).max(120).transform((val) => val.toLowerCase()),
   password: z.string().min(8).max(72),
 });
+
+const strongPasswordSchema = z
+  .string()
+  .min(8, 'Password must be at least 8 characters')
+  .max(72)
+  .regex(/[A-Z]/, 'Password must include at least one uppercase letter')
+  .regex(/[a-z]/, 'Password must include at least one lowercase letter')
+  .regex(/[0-9!@#$%^&*(),.?":{}|<>]/, 'Password must include at least one number or special character');
 
 function verifyPassword(password: string, storedHash: string): boolean {
   const [salt, key] = storedHash.split(':');
@@ -76,11 +84,29 @@ export class AuthService {
       db.prepare('DELETE FROM login_attempts WHERE email = ?').run(email);
     }
 
-    const user = db
+    const identifier = parsed.email;
+    let user = db
       .prepare('SELECT id, name, email, password_hash, role, member_id FROM users WHERE email = ?')
-      .get(email) as
+      .get(identifier) as
       | { id: number; name: string; email: string; password_hash: string; role: UserRole; member_id: number | null }
       | undefined;
+
+    if (!user && !identifier.includes('@')) {
+      const digits = identifier.replace(/\D/g, '').slice(-10);
+      if (digits.length >= 8) {
+        user = db
+          .prepare(`
+            SELECT u.id, u.name, u.email, u.password_hash, u.role, u.member_id
+            FROM users u
+            JOIN members m ON m.id = u.member_id
+            WHERE u.role = 'MEMBER'
+              AND replace(replace(replace(m.phone, ' ', ''), '+', ''), '-', '') LIKE '%' || ?
+          `)
+          .get(digits) as
+          | { id: number; name: string; email: string; password_hash: string; role: UserRole; member_id: number | null }
+          | undefined;
+      }
+    }
 
     if (!user || !verifyPassword(parsed.password, user.password_hash)) {
       db.prepare(`
@@ -110,6 +136,19 @@ export class AuthService {
     }
 
     db.prepare('DELETE FROM login_attempts WHERE email = ?').run(email);
+
+    if (user.role === 'MEMBER') {
+      if (!user.member_id) {
+        throw new AppError(403, 'Member account is not linked to a member profile', 'MEMBER_LINK_MISSING');
+      }
+      const member = db
+        .prepare('SELECT id, kyc_status FROM members WHERE id = ?')
+        .get(user.member_id) as { id: number; kyc_status: string } | undefined;
+      if (!member || member.kyc_status === 'REJECTED') {
+        throw new AppError(403, 'Member access is disabled for this account', 'MEMBER_ACCESS_DENIED');
+      }
+    }
+
     db.prepare(`
       INSERT INTO audit_events (actor_user_id, actor_email, action, entity_type, entity_id, status, details, ip_address)
       VALUES (?, ?, 'LOGIN_SUCCESS', 'USER', ?, 'SUCCESS', 'User signed in successfully', ?)
@@ -249,32 +288,87 @@ export class AuthService {
     return { message: 'Password updated successfully.' };
   }
 
+  private inspectMemberSetupToken(rawToken: string) {
+    const db = getDb();
+    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+    const invite = db.prepare(`
+      SELECT rt.id, rt.user_id, rt.used_at,
+             (rt.expires_at <= datetime('now')) AS is_expired,
+             u.email, u.name, u.role, u.member_id
+      FROM password_reset_tokens rt
+      JOIN users u ON u.id = rt.user_id
+      WHERE rt.token_hash = ?
+    `).get(tokenHash) as
+      | {
+          id: number;
+          user_id: number;
+          used_at: string | null;
+          is_expired: number;
+          email: string;
+          name: string;
+          role: UserRole;
+          member_id: number | null;
+        }
+      | undefined;
+
+    if (!invite || invite.role !== 'MEMBER' || !invite.member_id) {
+      throw new AppError(400, 'Invitation link is invalid.', 'INVALID_INVITE_TOKEN');
+    }
+    if (invite.used_at) {
+      throw new AppError(400, 'This invitation link has already been used. Please sign in.', 'INVITE_TOKEN_USED');
+    }
+    if (invite.is_expired === 1) {
+      db.prepare(`
+        INSERT INTO audit_events (actor_user_id, actor_email, action, entity_type, entity_id, status, details)
+        VALUES (?, ?, 'MEMBER_INVITE_EXPIRED', 'USER', ?, 'EXPIRED', 'Member attempted setup with an expired invitation link')
+      `).run(invite.user_id, invite.email, String(invite.user_id));
+      throw new AppError(400, 'This invitation link has expired. Ask your foreman to resend it.', 'INVITE_TOKEN_EXPIRED');
+    }
+
+    return invite;
+  }
+
+  validateMemberSetupToken(rawToken: string) {
+    const token = z.string().min(32).max(128).safeParse(rawToken);
+    if (!token.success) {
+      throw new AppError(400, 'Invitation link is invalid.', 'INVALID_INVITE_TOKEN');
+    }
+    const invite = this.inspectMemberSetupToken(token.data);
+    const db = getDb();
+    db.prepare(`
+      INSERT INTO audit_events (actor_user_id, actor_email, action, entity_type, entity_id, status, details)
+      VALUES (?, ?, 'MEMBER_INVITE_OPENED', 'USER', ?, 'SUCCESS', 'Member opened valid setup invitation link')
+    `).run(invite.user_id, invite.email, String(invite.user_id));
+
+    return {
+      valid: true,
+      member_name: invite.name,
+      email: invite.email,
+    };
+  }
+
   setupMemberAccount(payload: unknown) {
     const parsed = z.object({
       token: z.string().min(32).max(128),
-      password: z.string().min(8).max(72),
+      password: strongPasswordSchema,
+      confirm_password: z.string().optional(),
     }).parse(payload);
 
-    const db = getDb();
-    const tokenHash = crypto.createHash('sha256').update(parsed.token).digest('hex');
-    const invite = db.prepare(`
-      SELECT id, user_id
-      FROM password_reset_tokens
-      WHERE token_hash = ? AND used_at IS NULL AND expires_at > datetime('now')
-    `).get(tokenHash) as { id: number; user_id: number } | undefined;
-
-    if (!invite) {
-      throw new AppError(400, 'Invitation link is invalid or expired', 'INVALID_INVITE_TOKEN');
+    if (parsed.confirm_password !== undefined && parsed.password !== parsed.confirm_password) {
+      throw new AppError(400, 'Passwords do not match.', 'PASSWORD_MISMATCH');
     }
+
+    const invite = this.inspectMemberSetupToken(parsed.token);
+    const db = getDb();
 
     db.exec('BEGIN');
     try {
       db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(parsed.password), invite.user_id);
       db.prepare("UPDATE password_reset_tokens SET used_at = datetime('now') WHERE id = ?").run(invite.id);
       db.prepare(`
-        INSERT INTO audit_events (actor_user_id, action, entity_type, entity_id, details)
-        VALUES (?, 'MEMBER_ACCOUNT_ACTIVATED', 'USER', ?, 'Member completed secure account setup')
-      `).run(invite.user_id, String(invite.user_id));
+        INSERT INTO audit_events (actor_user_id, actor_email, action, entity_type, entity_id, status, details)
+        VALUES (?, ?, 'MEMBER_ACCOUNT_ACTIVATED', 'USER', ?, 'SUCCESS', 'Member completed secure account setup')
+      `).run(invite.user_id, invite.email, String(invite.user_id));
       db.exec('COMMIT');
     } catch (error) {
       db.exec('ROLLBACK');

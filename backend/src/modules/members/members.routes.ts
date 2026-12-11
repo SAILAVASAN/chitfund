@@ -38,3 +38,12 @@ membersRouter.post(
     res.status(201).json({ success: true, data: invite });
   }
 );
+
+membersRouter.post(
+  '/:id/invite/resend',
+  requireRole('ADMIN', 'STAFF'),
+  async (req, res) => {
+    const invite = await service.inviteMember(Number(req.params.id));
+    res.status(201).json({ success: true, data: invite });
+  }
+);

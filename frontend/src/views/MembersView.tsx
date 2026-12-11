@@ -17,7 +17,7 @@ export function MembersView({ members, onRefresh }: MembersViewProps) {
     phone: string;
     setup_url: string;
     expires_in_minutes: number;
-    email_status: 'SENT' | 'SANDBOX' | 'FAILED';
+    email_status: 'SENT' | 'DELIVERED' | 'BOUNCED' | 'SANDBOX' | 'FAILED';
     message: string;
   } | null>(null);
   const [invitingId, setInvitingId] = useState<number | null>(null);
@@ -150,13 +150,26 @@ export function MembersView({ members, onRefresh }: MembersViewProps) {
                   </td>
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-2">
+                      {m.last_invite_status && (
+                        <span
+                          className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
+                            m.last_invite_status === 'DELIVERED' || m.last_invite_status === 'SENT'
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : m.last_invite_status === 'FAILED' || m.last_invite_status === 'BOUNCED'
+                              ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                              : 'bg-amber-50 text-amber-700 border border-amber-200'
+                          }`}
+                        >
+                          {m.last_invite_status}
+                        </span>
+                      )}
                       <button
                         type="button"
                         onClick={() => void handleInvite(m.id)}
-                        disabled={invitingId === m.id}
+                        disabled={invitingId === m.id || m.kyc_status === 'REJECTED'}
                         className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
                       >
-                        {invitingId === m.id ? 'Sending...' : 'Invite'}
+                        {invitingId === m.id ? 'Sending...' : m.last_invite_status ? 'Resend' : 'Invite'}
                       </button>
                     </div>
                   </td>
@@ -180,8 +193,8 @@ export function MembersView({ members, onRefresh }: MembersViewProps) {
               </button>
             </div>
 
-            <div className={`mt-4 rounded-xl border px-3 py-2 text-xs font-bold ${inviteResult.email_status === 'SENT' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : inviteResult.email_status === 'FAILED' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-amber-200 bg-amber-50 text-amber-700'}`}>
-              {inviteResult.email_status === 'SENT' ? 'Invite email sent' : inviteResult.email_status === 'FAILED' ? 'Email delivery failed — use the setup link manually' : 'SMTP not configured — use the setup link manually'}
+            <div className={`mt-4 rounded-xl border px-3 py-2 text-xs font-bold ${inviteResult.email_status === 'SENT' || inviteResult.email_status === 'DELIVERED' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : inviteResult.email_status === 'FAILED' || inviteResult.email_status === 'BOUNCED' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-amber-200 bg-amber-50 text-amber-700'}`}>
+              {inviteResult.email_status === 'SENT' || inviteResult.email_status === 'DELIVERED' ? 'Invite email delivered' : inviteResult.email_status === 'FAILED' || inviteResult.email_status === 'BOUNCED' ? 'Email delivery failed — use the setup link manually' : 'SMTP not configured — use the setup link manually'}
             </div>
 
             <p className="mt-4 text-xs leading-5 text-slate-600">

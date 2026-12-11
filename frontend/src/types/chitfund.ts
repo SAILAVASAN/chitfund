@@ -73,6 +73,8 @@ export interface Member {
   address: string | null;
   active_groups: number;
   pending_dues: number;
+  last_invite_status?: 'SENT' | 'DELIVERED' | 'BOUNCED' | 'SANDBOX' | 'FAILED' | null;
+  last_invite_at?: string | null;
 }
 
 export interface AuctionBid {

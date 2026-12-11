@@ -6,7 +6,9 @@ export class MembersRepository {
     return db.prepare(`
       SELECT m.*,
         (SELECT COUNT(*) FROM group_members gm WHERE gm.member_id = m.id) AS active_groups,
-        (SELECT COALESCE(SUM(net_payable - paid_amount), 0) FROM installments i WHERE i.member_id = m.id AND i.status != 'PAID') AS pending_dues
+        (SELECT COALESCE(SUM(net_payable - paid_amount), 0) FROM installments i WHERE i.member_id = m.id AND i.status != 'PAID') AS pending_dues,
+        (SELECT status FROM member_invites mi WHERE mi.member_id = m.id ORDER BY mi.id DESC LIMIT 1) AS last_invite_status,
+        (SELECT created_at FROM member_invites mi WHERE mi.member_id = m.id ORDER BY mi.id DESC LIMIT 1) AS last_invite_at
       FROM members m
       ORDER BY m.reliability_score DESC, m.id DESC
     `).all();

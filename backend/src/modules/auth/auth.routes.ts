@@ -49,6 +49,12 @@ authRouter.post('/password-reset/complete', (req, res) => {
   res.json({ success: true, data: result });
 });
 
+authRouter.get('/member/setup/validate', (req, res) => {
+  const token = typeof req.query.token === 'string' ? req.query.token : '';
+  const result = service.validateMemberSetupToken(token);
+  res.json({ success: true, data: result });
+});
+
 authRouter.post('/member/setup', (req, res) => {
   const result = service.setupMemberAccount(req.body);
   res.json({ success: true, data: result });

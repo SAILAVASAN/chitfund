@@ -173,7 +173,7 @@ export const api = {
       body: JSON.stringify({ message }),
     }),
   inviteMember: (id: number) =>
-    request<{ member_id: number; member_name: string; phone: string; email: string; setup_url: string; setup_token?: string; expires_in_minutes: number; email_status: 'SENT' | 'SANDBOX' | 'FAILED'; message: string }>(`/members/${id}/invite`, {
+    request<{ member_id: number; member_name: string; phone: string; email: string; setup_url: string; setup_token?: string; expires_in_minutes: number; email_status: 'SENT' | 'DELIVERED' | 'BOUNCED' | 'SANDBOX' | 'FAILED'; message: string }>(`/members/${id}/invite`, {
       method: 'POST',
     }),
 };

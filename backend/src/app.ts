@@ -4,7 +4,7 @@ import cors from 'cors';
 import express from 'express';
 import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
-import { requireAuth } from './middleware/authMiddleware.js';
+import { requireAuth, requireRole } from './middleware/authMiddleware.js';
 import { analyticsRouter } from './modules/analytics/analytics.routes.js';
 import { auctionsRouter } from './modules/auctions/auctions.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
@@ -33,17 +33,17 @@ export function createApp() {
   });
 
   app.use('/api/auth', authRouter);
-  app.use('/api/analytics', requireAuth, analyticsRouter);
-  app.use('/api/groups', requireAuth, groupsRouter);
-  app.use('/api/members', requireAuth, membersRouter);
-  app.use('/api/auctions', requireAuth, auctionsRouter);
-  app.use('/api/payments', requireAuth, paymentsRouter);
-  app.use('/api/automation', requireAuth, automationRouter);
+  app.use('/api/analytics', requireAuth, requireRole('ADMIN', 'STAFF'), analyticsRouter);
+  app.use('/api/groups', requireAuth, requireRole('ADMIN', 'STAFF'), groupsRouter);
+  app.use('/api/members', requireAuth, requireRole('ADMIN', 'STAFF'), membersRouter);
+  app.use('/api/auctions', requireAuth, requireRole('ADMIN', 'STAFF'), auctionsRouter);
+  app.use('/api/payments', requireAuth, requireRole('ADMIN', 'STAFF'), paymentsRouter);
+  app.use('/api/automation', requireAuth, requireRole('ADMIN', 'STAFF'), automationRouter);
   app.use('/api/integrations', integrationsRouter);
   app.use('/api/portal', portalRouter);
   app.use('/api/intelligence', intelligenceRouter);
-  app.use('/api/audit', requireAuth, auditRouter);
-  app.use('/api/backups', requireAuth, backupRouter);
+  app.use('/api/audit', requireAuth, requireRole('ADMIN', 'STAFF'), auditRouter);
+  app.use('/api/backups', requireAuth, requireRole('ADMIN', 'STAFF'), backupRouter);
 
   const distCandidates = [
     path.resolve(process.cwd(), 'frontend', 'dist'),

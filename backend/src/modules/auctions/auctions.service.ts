@@ -37,11 +37,19 @@ export class AuctionsService {
 
     const db = getDb();
     const enrollment = db
-      .prepare('SELECT has_won FROM group_members WHERE group_id = ? AND member_id = ?')
-      .get(auction.group_id, parsed.member_id) as { has_won: number } | undefined;
+      .prepare(`
+        SELECT gm.has_won, m.kyc_status
+        FROM group_members gm
+        JOIN members m ON m.id = gm.member_id
+        WHERE gm.group_id = ? AND gm.member_id = ?
+      `)
+      .get(auction.group_id, parsed.member_id) as { has_won: number; kyc_status: string } | undefined;
 
     if (!enrollment) {
       throw new AppError(400, 'Member is not enrolled in this chit group', 'NOT_ENROLLED');
+    }
+    if (enrollment.kyc_status !== 'VERIFIED') {
+      throw new AppError(403, 'Member KYC must be verified before placing bids', 'KYC_REQUIRED');
     }
     if (enrollment.has_won === 1) {
       throw new AppError(400, 'Member has already won a previous cycle in this group', 'ALREADY_WON');
@@ -251,6 +259,15 @@ export class AuctionsService {
     }
 
     const db = getDb();
+    if (auction.winner_member_id) {
+      const winner = db
+        .prepare('SELECT kyc_status FROM members WHERE id = ?')
+        .get(auction.winner_member_id) as { kyc_status: string } | undefined;
+      if (!winner || winner.kyc_status !== 'VERIFIED') {
+        throw new AppError(403, 'Winner KYC must be verified before releasing payout', 'KYC_REQUIRED');
+      }
+    }
+
     db.prepare(`
       UPDATE auctions
       SET payout_status = 'DISBURSED',

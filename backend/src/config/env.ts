@@ -16,7 +16,9 @@ function requiredProductionSecret(name: string, fallback: string): string {
 
 export const env = {
   port: Number(process.env.PORT ?? 4000),
-  dbPath: process.env.DB_PATH ?? path.resolve(process.cwd(), 'data', 'chitfund.db'),
+  dbPath:
+    process.env.DB_PATH ??
+    (process.env.VERCEL ? '/tmp/chitfund.db' : path.resolve(process.cwd(), 'data', 'chitfund.db')),
   backupDir: process.env.BACKUP_DIR ?? '',
   corsOrigin: process.env.CORS_ORIGIN ?? '*',
   automationIntervalMs: Number(process.env.AUTOMATION_INTERVAL_MS ?? 60_000),
