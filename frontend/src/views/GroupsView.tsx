@@ -188,10 +188,15 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
       </div>
 
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4 overflow-y-auto">
+          <div className="w-full max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl my-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-display text-lg font-bold text-slate-900">Create New Chit Group</h3>
+              <div>
+                <h3 className="font-display text-lg font-bold text-slate-900">Create Chit Group</h3>
+                <p className="text-xs text-slate-500">
+                  Configure chit pool parameters, foreman commission, auction terms, and installment schedule.
+                </p>
+              </div>
               <button onClick={() => setShowCreate(false)} className="text-slate-400 hover:text-slate-700">
                 <X className="h-5 w-5" />
               </button>
@@ -202,19 +207,19 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
               </div>
             )}
             <form onSubmit={handleCreate} className="space-y-4">
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Group Name</label>
-                <input
-                  required
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="e.g. Emerald 15L Wealth"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-hidden"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Chit Value (₹)</label>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Group Name</label>
+                  <input
+                    required
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="e.g. Emerald 15L Wealth"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-hidden"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Chit Value / Total Pool (₹)</label>
                   <input
                     type="number"
                     required
@@ -238,7 +243,7 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">Commission %</label>
                   <input
@@ -261,6 +266,29 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
                   />
                 </div>
                 <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Grace Days</label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={15}
+                    value={form.grace_days}
+                    onChange={(e) => setForm({ ...form, grace_days: Number(e.target.value) })}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">Late Fee %</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min={0.5}
+                    max={10}
+                    value={form.late_fee_percent}
+                    onChange={(e) => setForm({ ...form, late_fee_percent: Number(e.target.value) })}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900"
+                  />
+                </div>
+                <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">Start Date</label>
                   <input
                     type="date"
@@ -270,13 +298,77 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
                   />
                 </div>
               </div>
-              <div className="rounded-xl bg-indigo-50 border border-indigo-100 p-3 text-xs text-slate-600">
-                Auto-computed base installment:{' '}
-                <span className="font-bold text-indigo-700 tabular-nums">
-                  {formatINR(Math.round(form.chit_value / Math.max(1, form.total_members)))}
-                </span>{' '}
-                / month • Cycle 1 auction opens automatically.
-              </div>
+
+              {/* Live Auto-Generated Monthly Installment Schedule Preview */}
+              {(() => {
+                const count = Math.max(1, form.total_members);
+                const base = Math.round(form.chit_value / count);
+                const foremanFeePerMember = Math.round((base * form.commission_rate) / 100);
+                const start = new Date(form.start_date || '2026-12-01');
+                const previewMonths = Math.min(5, count);
+                const rows = Array.from({ length: previewMonths }, (_, idx) => {
+                  const dt = new Date(start.getFullYear(), start.getMonth() + idx, Math.min(28, form.auction_day));
+                  const estDiv = idx === 0 ? 0 : Math.round(base * (0.18 - idx * 0.015));
+                  return {
+                    month: idx + 1,
+                    due: dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+                    base,
+                    fee: foremanFeePerMember,
+                    estDiv,
+                    net: Math.max(0, base - estDiv),
+                  };
+                });
+                return (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-slate-900">
+                        Auto-Generated Monthly Installment Schedule
+                      </span>
+                      <span className="rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 tabular-nums">
+                        Preview • {count} Months • {formatINR(base)}/mo base
+                      </span>
+                    </div>
+                    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                      <table className="w-full text-left text-xs tabular-nums">
+                        <thead>
+                          <tr className="border-b border-slate-200 bg-slate-50 text-[11px] text-slate-500">
+                            <th className="px-3 py-2 font-semibold">Month</th>
+                            <th className="px-3 py-2 font-semibold">Due Date</th>
+                            <th className="px-3 py-2 font-semibold text-right">Base Installment</th>
+                            <th className="px-3 py-2 font-semibold text-right">Foreman Fee ({form.commission_rate}%)</th>
+                            <th className="px-3 py-2 font-semibold text-right">Est. Dividend</th>
+                            <th className="px-3 py-2 font-semibold text-right">Net Payable (Est.)</th>
+                            <th className="px-3 py-2 font-semibold text-center">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {rows.map((r) => (
+                            <tr key={r.month}>
+                              <td className="px-3 py-2 font-medium text-slate-800">Month {r.month}</td>
+                              <td className="px-3 py-2 text-slate-600">{r.due}</td>
+                              <td className="px-3 py-2 text-right text-slate-800">{formatINR(r.base)}</td>
+                              <td className="px-3 py-2 text-right text-slate-600">{formatINR(r.fee)}</td>
+                              <td className="px-3 py-2 text-right text-emerald-600">
+                                {r.estDiv > 0 ? `-${formatINR(r.estDiv)}` : '₹0 (Initial)'}
+                              </td>
+                              <td className="px-3 py-2 text-right font-bold text-slate-900">{formatINR(r.net)}</td>
+                              <td className="px-3 py-2 text-center">
+                                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                                  Generated
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div className="text-[11px] text-slate-500">
+                      Showing 1–{previewMonths} of {count} installments • Cycle 1 auction opens automatically.
+                    </div>
+                  </div>
+                );
+              })()}
+
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"
@@ -290,7 +382,7 @@ export function GroupsView({ groups, members, onRefresh }: GroupsViewProps) {
                   disabled={submitting}
                   className="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-50"
                 >
-                  {submitting ? 'Creating...' : 'Create Group'}
+                  {submitting ? 'Creating...' : 'Create Chit Group'}
                 </button>
               </div>
             </form>
