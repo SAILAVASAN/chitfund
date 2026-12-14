@@ -22,6 +22,7 @@ import { MembersView } from './views/MembersView';
 import { OverviewView } from './views/OverviewView';
 import { PaymentsView } from './views/PaymentsView';
 import { SettingsView } from './views/SettingsView';
+import { SignedOutView } from './views/SignedOutView';
 import { MemberSetupView } from './views/MemberSetupView';
 
 export function App() {
@@ -39,6 +40,7 @@ export function App() {
   }
 
   const [user, setUser] = useState<AuthUser | null>(() => getStoredSession()?.user ?? null);
+  const [signedOut, setSignedOut] = useState(false);
   const [activeTab, setActiveTab] = useState<NavTab>('overview');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -101,6 +103,7 @@ export function App() {
   function handleLogout() {
     clearStoredSession();
     setUser(null);
+    setSignedOut(true);
   }
 
   async function handleRunAutomation() {
@@ -119,10 +122,14 @@ export function App() {
   }
 
   if (!user) {
+    if (signedOut) {
+      return <SignedOutView onSignInAgain={() => setSignedOut(false)} />;
+    }
     return (
       <LoginView
         onLogin={(loggedInUser) => {
           setLoading(true);
+          setSignedOut(false);
           setUser(loggedInUser);
         }}
       />
