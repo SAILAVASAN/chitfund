@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Settings,
   UserRoundCheck,
   UsersRound,
   X,
@@ -16,7 +17,7 @@ import { useState, type ReactNode } from 'react';
 import type { AuthUser } from '../types/chitfund';
 import { IntelligenceAssistant } from './IntelligenceAssistant';
 
-export type NavTab = 'overview' | 'groups' | 'auctions' | 'payments' | 'members' | 'automation';
+export type NavTab = 'overview' | 'groups' | 'auctions' | 'payments' | 'members' | 'automation' | 'settings';
 
 interface LayoutProps {
   user: AuthUser;
@@ -35,6 +36,7 @@ const NAV_ITEMS: Array<{ id: NavTab; label: string; subtitle: string; icon: type
   { id: 'payments', label: 'Collections & Ledger', subtitle: 'Collections, dues, UPI links and receipts', icon: CircleDollarSign },
   { id: 'members', label: 'Members & KYC', subtitle: 'Directory, verification and reliability', icon: UsersRound },
   { id: 'automation', label: 'Automation', subtitle: 'Rules, reminders and payment reconciliation', icon: Bot },
+  { id: 'settings', label: 'Settings & Team', subtitle: 'Create agent/admin logins & role access', icon: Settings },
 ];
 
 export function Layout({

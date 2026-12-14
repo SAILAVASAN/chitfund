@@ -227,6 +227,13 @@ export class AuthService {
     return db.prepare('SELECT id, name, email, role, member_id FROM users WHERE id = ?').get(result.lastInsertRowid);
   }
 
+  listAccounts() {
+    const db = getDb();
+    return db
+      .prepare('SELECT id, name, email, role, member_id, created_at FROM users ORDER BY id ASC')
+      .all();
+  }
+
   requestPasswordReset(payload: unknown) {
     const parsed = z.object({ email: z.string().email() }).parse(payload);
     const db = getDb();

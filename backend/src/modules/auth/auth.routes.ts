@@ -34,6 +34,10 @@ authRouter.post(
   }
 );
 
+authRouter.get('/accounts', requireAuth, requireRole('ADMIN'), (_req, res) => {
+  res.json({ success: true, data: service.listAccounts() });
+});
+
 authRouter.post('/accounts', requireAuth, requireRole('ADMIN'), (req, res) => {
   const result = service.createAccount(req.body, req.user);
   res.status(201).json({ success: true, data: result });

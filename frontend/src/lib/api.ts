@@ -176,6 +176,13 @@ export const api = {
     request<{ member_id: number; member_name: string; phone: string; email: string; setup_url: string; setup_token?: string; expires_in_minutes: number; email_status: 'SENT' | 'DELIVERED' | 'BOUNCED' | 'SANDBOX' | 'FAILED'; message: string }>(`/members/${id}/invite`, {
       method: 'POST',
     }),
+  getAccounts: () =>
+    request<Array<import('../types/chitfund').AuthUser & { created_at?: string }>>('/auth/accounts'),
+  createAccount: (payload: { name: string; email: string; password: string; role: 'ADMIN' | 'STAFF' }) =>
+    request<import('../types/chitfund').AuthUser>('/auth/accounts', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };
 
 export function formatINR(amount: number): string {

@@ -21,6 +21,7 @@ import { MemberPortalView } from './views/MemberPortalView';
 import { MembersView } from './views/MembersView';
 import { OverviewView } from './views/OverviewView';
 import { PaymentsView } from './views/PaymentsView';
+import { SettingsView } from './views/SettingsView';
 import { MemberSetupView } from './views/MemberSetupView';
 
 export function App() {
@@ -181,6 +182,9 @@ export function App() {
               onRunNow={handleRunAutomation}
               onRefresh={loadAll}
             />
+          )}
+          {activeTab === 'settings' && (
+            <SettingsView userRole={user.role} onNavigate={setActiveTab} />
           )}
         </>
       )}
