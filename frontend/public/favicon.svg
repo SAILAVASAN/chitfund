@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
     <linearGradient id="cf-grad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#22d3ee" />
-      <stop offset="50%" stop-color="#3b82f6" />
-      <stop offset="100%" stop-color="#0ea5e9" />
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="50%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#fbbf24" />
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="16" fill="#061428" />
+  <rect width="64" height="64" rx="16" fill="#091512" />
   <path
     d="M20 28C20 20.268 26.268 14 34 14H40C44.418 14 48 17.582 48 22C48 26.418 44.418 30 40 30H28C23.582 30 20 33.582 20 38C20 42.418 23.582 46 28 46H34C41.732 46 48 39.732 48 32"
     stroke="url(#cf-grad)"
