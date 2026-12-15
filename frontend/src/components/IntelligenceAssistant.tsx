@@ -7,18 +7,28 @@ interface Message {
   text: string;
 }
 
-export function IntelligenceAssistant({ mode = 'operations' }: { mode?: 'operations' | 'member' }) {
+export function IntelligenceAssistant({ mode = 'operations' }: { mode?: 'operations' | 'member' | 'public' }) {
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [suggestions, setSuggestions] = useState<string[]>(mode === 'member'
-    ? ['Check my dues', 'View open auctions', 'Explain dividend']
-    : ['Collection summary', 'Show collection priorities', 'Summarize auctions']);
+  const [suggestions, setSuggestions] = useState<string[]>(
+    mode === 'public'
+      ? ['How do live auctions work?', 'How is dividend calculated?', 'How do I join a chit group?']
+      : mode === 'member'
+      ? ['Check my dues', 'View open auctions', 'Explain dividend']
+      : ['Collection summary', 'Show collection priorities', 'Summarize auctions'],
+  );
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'assistant', text: mode === 'member'
-      ? 'Hello! I can help you understand dues, auctions, dividend savings, and your reliability score.'
-      : 'Welcome to Chit Intelligence. Ask me about collections, auctions, dues, or operations.' },
+    {
+      role: 'assistant',
+      text:
+        mode === 'public'
+          ? 'Hi! Ask me anything about ChitFlow Pro, chit pools (₹2L–₹25L), reverse auctions, or how to join.'
+          : mode === 'member'
+          ? 'Hello! I can help you understand dues, auctions, dividend savings, and your reliability score.'
+          : 'Welcome to Chit Intelligence. Ask me about collections, auctions, dues, or operations.',
+    },
   ]);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -33,7 +43,10 @@ export function IntelligenceAssistant({ mode = 'operations' }: { mode?: 'operati
     setMessages((current) => [...current, { role: 'user', text: message }]);
     setLoading(true);
     try {
-      const result = await api.chatWithIntelligence(message);
+      const result =
+        mode === 'public'
+          ? await api.chatPublicIntelligence(message)
+          : await api.chatWithIntelligence(message);
       setMessages((current) => [...current, { role: 'assistant', text: result.reply }]);
       setSuggestions(result.suggestions);
     } catch (err) {

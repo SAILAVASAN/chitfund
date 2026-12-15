@@ -16,6 +16,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { IntelligenceAssistant } from '../components/IntelligenceAssistant';
 import { api, formatCompactINR, formatINR } from '../lib/api';
 
 interface LandingViewProps {
@@ -530,6 +531,7 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
       <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
         ChitFlow Pro • Executive Chit Fund &amp; Auction Management Platform
       </footer>
+      <IntelligenceAssistant mode="public" />
     </div>
   );
 }
