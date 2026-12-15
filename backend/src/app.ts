@@ -9,6 +9,7 @@ import { analyticsRouter } from './modules/analytics/analytics.routes.js';
 import { auctionsRouter } from './modules/auctions/auctions.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { automationRouter } from './modules/automation/automation.routes.js';
+import { enquiriesRouter } from './modules/enquiries/enquiries.routes.js';
 import { groupsRouter } from './modules/groups/groups.routes.js';
 import { integrationsRouter } from './modules/integrations/integrations.routes.js';
 import { membersRouter } from './modules/members/members.routes.js';
@@ -41,6 +42,7 @@ export function createApp() {
   app.use('/api/automation', requireAuth, requireRole('ADMIN', 'STAFF'), automationRouter);
   app.use('/api/integrations', integrationsRouter);
   app.use('/api/portal', portalRouter);
+  app.use('/api/enquiries', enquiriesRouter);
   app.use('/api/intelligence', intelligenceRouter);
   app.use('/api/audit', requireAuth, requireRole('ADMIN', 'STAFF'), auditRouter);
   app.use('/api/backups', requireAuth, requireRole('ADMIN', 'STAFF'), backupRouter);

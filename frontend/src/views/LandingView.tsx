@@ -7,14 +7,16 @@ import {
   IndianRupee,
   Landmark,
   Layers,
+  MessageSquare,
+  PhoneCall,
   ReceiptIndianRupee,
   ShieldCheck,
   TrendingUp,
   Users,
   Zap,
 } from 'lucide-react';
-import { useState } from 'react';
-import { formatCompactINR, formatINR } from '../lib/api';
+import { useState, type FormEvent } from 'react';
+import { api, formatCompactINR, formatINR } from '../lib/api';
 
 interface LandingViewProps {
   onOpenLogin: () => void;
@@ -26,6 +28,31 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
   const [chitValue, setChitValue] = useState(1000000);
   const [members, setMembers] = useState(20);
   const [spotlight, setSpotlight] = useState({ x: 50, y: 40 });
+  const [enquiry, setEnquiry] = useState({
+    full_name: '',
+    phone: '',
+    email: '',
+    preferred_chit_value: '₹10L',
+    message: '',
+  });
+  const [enquiring, setEnquiring] = useState(false);
+  const [enquirySent, setEnquirySent] = useState(false);
+  const [enquiryError, setEnquiryError] = useState('');
+
+  async function handleEnquirySubmit(e: FormEvent) {
+    e.preventDefault();
+    setEnquiring(true);
+    setEnquiryError('');
+    try {
+      await api.submitEnquiry(enquiry);
+      setEnquirySent(true);
+      setEnquiry({ full_name: '', phone: '', email: '', preferred_chit_value: '₹10L', message: '' });
+    } catch (err) {
+      setEnquiryError(err instanceof Error ? err.message : 'Unable to submit enquiry');
+    } finally {
+      setEnquiring(false);
+    }
+  }
 
   const monthlyInstallment = Math.round(chitValue / members);
   const foremanCommission = Math.round(chitValue * 0.05);
@@ -55,7 +82,7 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
           <nav className="hidden md:flex items-center gap-7 text-xs font-semibold text-slate-300">
             <a href="#features" className="hover:text-[#f5c558] transition">Modules</a>
             <a href="#calculator" className="hover:text-[#f5c558] transition">Chit Calculator</a>
-            <a href="#workflow" className="hover:text-[#f5c558] transition">How It Works</a>
+            <a href="#enquiry" className="hover:text-[#f5c558] transition">Enquiry</a>
           </nav>
 
           <div className="flex items-center gap-2.5">
@@ -365,6 +392,112 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* Enquiry / Request Callback Section */}
+      <section id="enquiry" className="w-full px-6 pb-16 sm:px-12 lg:px-16 xl:px-20">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-10 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-5 space-y-4">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-bold text-emerald-800">
+              <PhoneCall className="h-3.5 w-3.5" />
+              New Chit Enquiry
+            </span>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-950">
+              Interested in Joining or Running a Chit Group?
+            </h2>
+            <p className="text-xs sm:text-sm leading-relaxed text-slate-500">
+              Leave your details and preferred chit pool value. Our foreman or collection team will reach out with available slots and schedule details.
+            </p>
+            <div className="space-y-2 text-xs text-slate-600 pt-1">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
+                <span>Instant callback &amp; group availability check</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
+                <span>Flexible pools from ₹2L to ₹25L+</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7">
+            {enquirySent ? (
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center space-y-3">
+                <CheckCircle2 className="h-8 w-8 text-emerald-700 mx-auto" />
+                <div className="font-display text-lg font-bold text-slate-900">Enquiry Received!</div>
+                <p className="text-xs text-slate-600">
+                  Thank you for reaching out. Our team will contact you shortly.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setEnquirySent(false)}
+                  className="rounded-xl bg-emerald-800 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-900"
+                >
+                  Submit Another Enquiry
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleEnquirySubmit} className="space-y-4">
+                {enquiryError && (
+                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs text-rose-700">
+                    {enquiryError}
+                  </div>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <input
+                    required
+                    placeholder="Full Name *"
+                    value={enquiry.full_name}
+                    onChange={(e) => setEnquiry({ ...enquiry, full_name: e.target.value })}
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden"
+                  />
+                  <input
+                    required
+                    placeholder="Mobile Number (+91 ...) *"
+                    value={enquiry.phone}
+                    onChange={(e) => setEnquiry({ ...enquiry, phone: e.target.value })}
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <input
+                    type="email"
+                    placeholder="Email Address (Optional)"
+                    value={enquiry.email}
+                    onChange={(e) => setEnquiry({ ...enquiry, email: e.target.value })}
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden"
+                  />
+                  <select
+                    value={enquiry.preferred_chit_value}
+                    onChange={(e) => setEnquiry({ ...enquiry, preferred_chit_value: e.target.value })}
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden"
+                  >
+                    <option value="₹2L">Starter Pool (₹2L)</option>
+                    <option value="₹5L">Silver Pool (₹5L)</option>
+                    <option value="₹10L">Gold Pool (₹10L)</option>
+                    <option value="₹25L">Platinum Pool (₹25L)</option>
+                    <option value="Custom">Custom / Business Demo</option>
+                  </select>
+                </div>
+                <textarea
+                  rows={3}
+                  placeholder="Any questions or preferred callback time..."
+                  value={enquiry.message}
+                  onChange={(e) => setEnquiry({ ...enquiry, message: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-hidden"
+                />
+                <button
+                  type="submit"
+                  disabled={enquiring}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-800 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-900 transition shadow-sm disabled:opacity-50"
+                >
+                  <MessageSquare className="h-4 w-4" />
+                  {enquiring ? 'Submitting...' : 'Submit Enquiry'}
+                </button>
+              </form>
+            )}
+          </div>
         </div>
       </section>
 

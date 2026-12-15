@@ -232,3 +232,14 @@ export interface MemberPortalData {
   }>;
   installments: Installment[];
 }
+
+export interface Enquiry {
+  id: number;
+  full_name: string;
+  phone: string;
+  email: string | null;
+  preferred_chit_value: string;
+  message: string | null;
+  status: 'NEW' | 'CONTACTED' | 'CONVERTED';
+  created_at: string;
+}

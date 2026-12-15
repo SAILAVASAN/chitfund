@@ -221,6 +221,17 @@ function initSchema(db: DatabaseSync): void {
       last_attempt_at TEXT,
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    CREATE TABLE IF NOT EXISTS enquiries (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      full_name TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      email TEXT,
+      preferred_chit_value TEXT NOT NULL DEFAULT '₹10L',
+      message TEXT,
+      status TEXT NOT NULL DEFAULT 'NEW',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
   `);
 
   const cols = db.prepare('PRAGMA table_info(auctions)').all() as Array<{ name: string }>;

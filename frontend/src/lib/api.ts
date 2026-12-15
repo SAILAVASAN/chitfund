@@ -183,6 +183,23 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  submitEnquiry: (payload: {
+    full_name: string;
+    phone: string;
+    email?: string;
+    preferred_chit_value: string;
+    message?: string;
+  }) =>
+    request<import('../types/chitfund').Enquiry>('/enquiries', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  getEnquiries: () => request<import('../types/chitfund').Enquiry[]>('/enquiries'),
+  updateEnquiryStatus: (id: number, status: 'NEW' | 'CONTACTED' | 'CONVERTED') =>
+    request<import('../types/chitfund').Enquiry>(`/enquiries/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    }),
 };
 
 export function formatINR(amount: number): string {

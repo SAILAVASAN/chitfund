@@ -1,8 +1,8 @@
-import { CheckCircle2, Download, Plus, Search, ShieldCheck, X } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { CheckCircle2, Download, MessageSquare, Plus, Search, ShieldCheck, X } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { api, formatINR } from '../lib/api';
 import { downloadCSV } from '../lib/export';
-import type { Member } from '../types/chitfund';
+import type { Enquiry, Member } from '../types/chitfund';
 
 interface MembersViewProps {
   members: Member[];
@@ -54,6 +54,11 @@ export function MembersView({ members, onRefresh }: MembersViewProps) {
   const [error, setError] = useState('');
   const [tab, setTab] = useState<'ALL' | 'VERIFIED' | 'PENDING' | 'INVITED'>('ALL');
   const [search, setSearch] = useState('');
+  const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
+
+  useEffect(() => {
+    void api.getEnquiries().then(setEnquiries).catch(() => {});
+  }, []);
   const [inviteResult, setInviteResult] = useState<{
     member_name: string;
     phone: string;
@@ -321,6 +326,89 @@ export function MembersView({ members, onRefresh }: MembersViewProps) {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Website Enquiries */}
+      <div className="rounded-2xl border border-slate-200/80 bg-white shadow-xs overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <MessageSquare className="h-4 w-4 text-emerald-700" />
+            <h3 className="font-display text-base font-bold text-slate-900">Website Enquiries</h3>
+          </div>
+          <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+            {enquiries.filter((e) => e.status === 'NEW').length} New
+          </span>
+        </div>
+        {enquiries.length === 0 ? (
+          <div className="p-6 text-xs text-slate-500">No enquiries submitted from the homepage yet.</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+                  <th className="px-5 py-3 font-semibold">Lead</th>
+                  <th className="px-5 py-3 font-semibold">Interested Pool</th>
+                  <th className="px-5 py-3 font-semibold">Message</th>
+                  <th className="px-5 py-3 font-semibold">Status</th>
+                  <th className="px-5 py-3 font-semibold text-right">Update</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {enquiries.map((eq) => (
+                  <tr key={eq.id} className="hover:bg-slate-50/80">
+                    <td className="px-5 py-3">
+                      <div className="font-semibold text-slate-900">{eq.full_name}</div>
+                      <div className="text-xs text-slate-500">{eq.phone}{eq.email ? ` • ${eq.email}` : ''}</div>
+                    </td>
+                    <td className="px-5 py-3 font-semibold text-emerald-700">{eq.preferred_chit_value}</td>
+                    <td className="px-5 py-3 text-xs text-slate-600 max-w-xs truncate">{eq.message ?? '—'}</td>
+                    <td className="px-5 py-3">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                          eq.status === 'CONVERTED'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : eq.status === 'CONTACTED'
+                            ? 'bg-indigo-50 text-indigo-700 border border-indigo-200'
+                            : 'bg-amber-50 text-amber-700 border border-amber-200'
+                        }`}
+                      >
+                        {eq.status}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3 text-right">
+                      <div className="inline-flex gap-1.5">
+                        {eq.status === 'NEW' && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const updated = await api.updateEnquiryStatus(eq.id, 'CONTACTED');
+                              setEnquiries((prev) => prev.map((x) => (x.id === eq.id ? updated : x)));
+                            }}
+                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                          >
+                            Mark Contacted
+                          </button>
+                        )}
+                        {eq.status !== 'CONVERTED' && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const updated = await api.updateEnquiryStatus(eq.id, 'CONVERTED');
+                              setEnquiries((prev) => prev.map((x) => (x.id === eq.id ? updated : x)));
+                            }}
+                            className="rounded-lg bg-emerald-800 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-900"
+                          >
+                            Converted
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {inviteResult && (
