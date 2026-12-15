@@ -5,10 +5,10 @@ import {
   CheckCircle2,
   Gavel,
   IndianRupee,
+  Landmark,
   Layers,
   ReceiptIndianRupee,
   ShieldCheck,
-  Sparkles,
   TrendingUp,
   Users,
   Zap,
@@ -36,40 +36,40 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
   return (
     <div className="min-h-screen bg-[#f6f8f7] text-slate-900">
       {/* Top Navigation */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#091512]/95 backdrop-blur-md text-white">
         <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-3.5 sm:px-10 lg:px-14">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-950 text-amber-300 shadow-sm">
-              <img src="/favicon.svg" alt="ChitFlow Pro" className="h-7 w-7" />
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950 border border-amber-400/25 text-amber-300 shadow-sm">
+              <Landmark className="h-5 w-5" />
             </div>
             <div>
-              <div className="font-display text-base font-bold tracking-tight text-slate-950">
-                ChitFlow <span className="text-emerald-700">Pro</span>
+              <div className="font-display text-base font-bold tracking-tight text-white">
+                ChitFlow <span className="text-[#f5c558]">Pro</span>
               </div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
                 Chit Fund Suite
               </div>
             </div>
           </div>
 
-          <nav className="hidden md:flex items-center gap-7 text-xs font-semibold text-slate-600">
-            <a href="#features" className="hover:text-emerald-800 transition">Modules</a>
-            <a href="#calculator" className="hover:text-emerald-800 transition">Chit Calculator</a>
-            <a href="#workflow" className="hover:text-emerald-800 transition">How It Works</a>
+          <nav className="hidden md:flex items-center gap-7 text-xs font-semibold text-slate-300">
+            <a href="#features" className="hover:text-[#f5c558] transition">Modules</a>
+            <a href="#calculator" className="hover:text-[#f5c558] transition">Chit Calculator</a>
+            <a href="#workflow" className="hover:text-[#f5c558] transition">How It Works</a>
           </nav>
 
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={onOpenLogin}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-white hover:bg-white/10 transition"
             >
               Sign In
             </button>
             <button
               type="button"
               onClick={onOpenLogin}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-800 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-900 transition shadow-sm"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#f5c558] px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300 transition shadow-sm"
             >
               Try Live Demo
               <ArrowRight className="h-3.5 w-3.5" />
@@ -89,33 +89,31 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
         }}
         className="relative overflow-hidden bg-[#091512] text-white"
         style={{
-          backgroundImage: `radial-gradient(circle 520px at ${spotlight.x}% ${spotlight.y}%, rgba(16, 185, 129, 0.24), transparent 60%), radial-gradient(circle at 80% 75%, rgba(251, 191, 36, 0.12), transparent 45%), linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(145deg, #091512, #12382d)`,
-          backgroundSize: '100% 100%, 100% 100%, 42px 42px, 42px 42px, 100% 100%',
+          backgroundImage: `radial-gradient(circle 480px at ${spotlight.x}% ${spotlight.y}%, rgba(245, 197, 88, 0.14), rgba(16, 185, 129, 0.12) 45%, transparent 70%), linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(145deg, #091512, #12382d)`,
+          backgroundSize: '100% 100%, 42px 42px, 42px 42px, 100% 100%',
         }}
       >
         <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-12 px-5 py-14 sm:px-10 lg:grid-cols-12 lg:px-14 lg:py-20">
           <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-900/60 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 shadow-sm">
-              <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-              Next-Gen Chit Fund &amp; Auction OS
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-emerald-950/70 px-3.5 py-1.5 text-xs font-semibold text-amber-200 shadow-sm">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+              Trusted auction &amp; collection operations
             </div>
 
             <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.12] text-white">
-              Run Every Chit Cycle with{' '}
-              <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-amber-200 bg-clip-text text-transparent">
-                Complete Clarity.
-              </span>
+              Grow every chit cycle{' '}
+              <span className="text-[#f5c558]">with complete clarity.</span>
             </h1>
 
             <p className="max-w-xl text-sm sm:text-base leading-relaxed text-slate-300">
-              Launch chit groups in seconds, run live reverse auctions, automate monthly dividends &amp; WhatsApp/UPI reminders, and give every member a self-service portal.
+              Manage groups, auctions, collections and member payouts from one secure, beautifully organized workspace.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={onOpenLogin}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 px-6 py-3.5 text-sm font-bold text-slate-950 hover:opacity-95 transition shadow-xl shadow-emerald-500/25"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#f5c558] px-6 py-3.5 text-sm font-bold text-slate-950 hover:bg-amber-300 transition shadow-xl shadow-amber-500/15"
               >
                 Open Live Demo
                 <ArrowRight className="h-4 w-4" />
@@ -388,7 +386,7 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
           <button
             type="button"
             onClick={onOpenLogin}
-            className="shrink-0 inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-6 py-3.5 text-sm font-bold text-slate-950 hover:bg-emerald-300 transition shadow-lg"
+            className="shrink-0 inline-flex items-center gap-2 rounded-xl bg-[#f5c558] px-6 py-3.5 text-sm font-bold text-slate-950 hover:bg-amber-300 transition shadow-lg"
           >
             Launch ChitFlow Pro
             <ArrowRight className="h-4 w-4" />
