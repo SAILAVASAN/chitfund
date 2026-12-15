@@ -9,7 +9,9 @@ import {
   ReceiptIndianRupee,
   ShieldCheck,
   Sparkles,
+  TrendingUp,
   Users,
+  Zap,
 } from 'lucide-react';
 import { useState } from 'react';
 import { formatCompactINR, formatINR } from '../lib/api';
@@ -17,6 +19,8 @@ import { formatCompactINR, formatINR } from '../lib/api';
 interface LandingViewProps {
   onOpenLogin: () => void;
 }
+
+const PRESET_POOLS = [200000, 500000, 1000000, 2500000];
 
 export function LandingView({ onOpenLogin }: LandingViewProps) {
   const [chitValue, setChitValue] = useState(1000000);
@@ -47,7 +51,7 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
             </div>
           </div>
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
+          <nav className="hidden md:flex items-center gap-7 text-xs font-semibold text-slate-600">
             <a href="#features" className="hover:text-emerald-800 transition">Modules</a>
             <a href="#calculator" className="hover:text-emerald-800 transition">Chit Calculator</a>
             <a href="#workflow" className="hover:text-emerald-800 transition">How It Works</a>
@@ -73,91 +77,134 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-[linear-gradient(145deg,#091512,#12382d)] text-white">
-        <div
-          className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20"
-        >
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-900/50 px-3.5 py-1 text-xs font-semibold text-emerald-200">
+      {/* WOW Hero Section */}
+      <section
+        className="relative overflow-hidden bg-[#091512] text-white"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.22), transparent 45%), radial-gradient(circle at 80% 75%, rgba(251, 191, 36, 0.12), transparent 45%), linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(145deg, #091512, #12382d)',
+          backgroundSize: '100% 100%, 100% 100%, 42px 42px, 42px 42px, 100% 100%',
+        }}
+      >
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20">
+          <div className="lg:col-span-6 space-y-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-900/60 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 shadow-sm">
               <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-              Automated Chit Pools, Auctions &amp; UPI Collections
+              Next-Gen Chit Fund &amp; Auction OS
             </div>
 
-            <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-tight text-white">
+            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.12] text-white">
               Run Every Chit Cycle with{' '}
-              <span className="text-emerald-300">Complete Clarity.</span>
+              <span className="bg-gradient-to-r from-emerald-300 via-teal-200 to-amber-200 bg-clip-text text-transparent">
+                Complete Clarity.
+              </span>
             </h1>
 
             <p className="max-w-xl text-sm sm:text-base leading-relaxed text-slate-300">
-              Manage chit groups, conduct live reverse auctions, automate monthly dividends and WhatsApp/UPI reminders, and empower members with a self-service portal.
+              Launch chit groups in seconds, run live reverse auctions, automate monthly dividends &amp; WhatsApp/UPI reminders, and give every member a self-service portal.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={onOpenLogin}
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition shadow-lg shadow-emerald-500/20"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 px-6 py-3.5 text-sm font-bold text-slate-950 hover:opacity-95 transition shadow-xl shadow-emerald-500/25"
               >
                 Open Live Demo
                 <ArrowRight className="h-4 w-4" />
               </button>
               <a
                 href="#calculator"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3.5 text-sm font-semibold text-white hover:bg-white/10 transition"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3.5 text-sm font-semibold text-white hover:bg-white/10 transition backdrop-blur-xs"
               >
                 <Calculator className="h-4 w-4 text-amber-300" />
                 Try Chit Calculator
               </a>
             </div>
 
-            <div className="flex flex-wrap items-center gap-5 pt-2 text-xs text-slate-300">
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                Admin, Agent &amp; Member Portals
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                KYC &amp; Surety Verified
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                1-Click PDF Receipts
-              </span>
+            <div className="grid grid-cols-3 gap-3 pt-3 border-t border-white/10">
+              <div>
+                <div className="font-display text-lg font-bold text-white">3 Portals</div>
+                <div className="text-[11px] text-slate-400">Admin • Agent • Member</div>
+              </div>
+              <div>
+                <div className="font-display text-lg font-bold text-emerald-300">Auto UPI</div>
+                <div className="text-[11px] text-slate-400">Instant Reconciliation</div>
+              </div>
+              <div>
+                <div className="font-display text-lg font-bold text-amber-300">1-Click PDF</div>
+                <div className="text-[11px] text-slate-400">Receipts &amp; Registers</div>
+              </div>
             </div>
           </div>
 
-          {/* Right Live Preview Card */}
-          <div className="lg:col-span-5">
-            <div className="rounded-3xl border border-white/15 bg-white/10 backdrop-blur-md p-6 shadow-2xl space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-200">
-                  Live Demo Roles Included
-                </span>
-                <span className="rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[10px] font-bold text-emerald-200">
-                  Instant Access
+          {/* Right WOW Interactive Platform Preview Card */}
+          <div className="lg:col-span-6">
+            <div className="rounded-3xl border border-white/15 bg-slate-950/75 backdrop-blur-xl p-5 sm:p-6 shadow-[0_30px_90px_rgba(0,0,0,0.45)] space-y-4">
+              {/* Top Window Bar */}
+              <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-xs font-bold text-white">Prestige Gold 10L • Cycle 6</span>
+                </div>
+                <span className="rounded-full bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                  LIVE AUCTION
                 </span>
               </div>
-              <div className="space-y-3">
-                <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
-                  <div className="text-xs font-bold text-amber-300">Administrator (Foreman)</div>
-                  <div className="mt-1 text-xs text-slate-300">
-                    Create chit groups, settle auctions, verify surety, disburse payouts &amp; manage team logins.
-                  </div>
+
+              {/* Mini KPI Row */}
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+                  <div className="text-[10px] text-slate-400">Active AUM</div>
+                  <div className="mt-0.5 font-display text-base font-bold text-white tabular-nums">₹40.0 L</div>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
-                  <div className="text-xs font-bold text-cyan-300">Collection Agent</div>
-                  <div className="mt-1 text-xs text-slate-300">
-                    Verify member KYC, collect dues, send WhatsApp UPI links &amp; invite members.
-                  </div>
+                <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+                  <div className="text-[10px] text-slate-400">Collection</div>
+                  <div className="mt-0.5 font-display text-base font-bold text-emerald-300 tabular-nums">85%</div>
                 </div>
-                <div className="rounded-2xl border border-white/10 bg-slate-950/50 p-4">
-                  <div className="text-xs font-bold text-emerald-300">Member Self-Service Portal</div>
-                  <div className="mt-1 text-xs text-slate-300">
-                    Bid live with an interactive slider, pay installments via UPI &amp; download PDF receipts.
-                  </div>
+                <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+                  <div className="text-[10px] text-slate-400">Dividend / Mo</div>
+                  <div className="mt-0.5 font-display text-base font-bold text-amber-300 tabular-nums">₹6,500</div>
                 </div>
               </div>
+
+              {/* Live Auction Preview Strip */}
+              <div className="rounded-2xl border border-emerald-400/25 bg-gradient-to-r from-emerald-950/90 to-slate-900 p-4 space-y-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="flex items-center gap-1.5 font-semibold text-emerald-200">
+                    <Gavel className="h-3.5 w-3.5 text-amber-300" />
+                    Current Top Bid Discount
+                  </span>
+                  <span className="font-display font-bold text-white tabular-nums">₹1,30,000</span>
+                </div>
+                <div className="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
+                  <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-emerald-400 to-amber-300" />
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-slate-300 tabular-nums">
+                  <span>Winner Payout: <strong className="text-white">₹8,70,000</strong></span>
+                  <span className="text-emerald-300 flex items-center gap-1">
+                    <TrendingUp className="h-3 w-3" /> Auto-Dividend Ready
+                  </span>
+                </div>
+              </div>
+
+              {/* Automation Toast + Quick Role Launch */}
+              <div className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                <span className="flex items-center gap-2 text-slate-200 truncate">
+                  <Zap className="h-3.5 w-3.5 text-amber-300 shrink-0" />
+                  WhatsApp UPI link auto-reconciled • RCP-106
+                </span>
+                <span className="text-[10px] font-bold text-emerald-300 shrink-0">PAID</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={onOpenLogin}
+                className="w-full rounded-xl bg-white py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-50 transition flex items-center justify-center gap-1.5"
+              >
+                Sign In as Admin, Agent or Member
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
         </div>
@@ -175,8 +222,25 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
                 Chit Pool &amp; Dividend Calculator
               </h2>
               <p className="mt-1 text-xs text-slate-500">
-                Adjust pool size and member count to preview monthly dues and dividend savings.
+                Pick a preset or slide to preview monthly dues and dividend savings.
               </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {PRESET_POOLS.map((val) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => setChitValue(val)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                    chitValue === val
+                      ? 'bg-emerald-800 text-white shadow-xs'
+                      : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  {formatCompactINR(val)}
+                </button>
+              ))}
             </div>
 
             <div className="space-y-2">
@@ -231,7 +295,7 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
                 {formatINR(estDividendPerMember)}
               </div>
             </div>
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-950 p-4 text-white">
+            <div className="rounded-2xl border border-emerald-900 bg-emerald-950 p-4 text-white">
               <div className="text-xs text-emerald-200">Est. Net Payable / Month</div>
               <div className="mt-1 font-display text-xl font-bold text-white tabular-nums">
                 {formatINR(estNetPayable)}
@@ -287,7 +351,7 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
           ].map((item) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+              <div key={item.title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs hover:shadow-md transition">
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 mb-3">
                   <Icon className="h-5 w-5" />
                 </div>
@@ -299,9 +363,9 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
         </div>
       </section>
 
-      {/* 3-Step Workflow */}
+      {/* CTA Banner */}
       <section id="workflow" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-        <div className="rounded-3xl bg-emerald-950 p-8 text-white flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="rounded-3xl bg-[linear-gradient(135deg,#091512,#12382d)] p-8 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
           <div className="space-y-2 max-w-xl">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
               <IndianRupee className="h-3.5 w-3.5" />
@@ -317,7 +381,7 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
           <button
             type="button"
             onClick={onOpenLogin}
-            className="shrink-0 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition"
+            className="shrink-0 inline-flex items-center gap-2 rounded-xl bg-emerald-400 px-6 py-3.5 text-sm font-bold text-slate-950 hover:bg-emerald-300 transition shadow-lg"
           >
             Launch ChitFlow Pro
             <ArrowRight className="h-4 w-4" />

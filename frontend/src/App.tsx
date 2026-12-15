@@ -99,6 +99,14 @@ export function App() {
   }, [user]);
 
   useEffect(() => {
+    const onPopState = () => {
+      setShowLogin(window.location.pathname === '/login');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
     loadAll();
   }, [loadAll]);
 
@@ -131,6 +139,11 @@ export function App() {
             setSignedOut(false);
             setShowLogin(true);
             window.history.replaceState({}, '', '/login');
+          }}
+          onBackHome={() => {
+            setSignedOut(false);
+            setShowLogin(false);
+            window.history.replaceState({}, '', '/');
           }}
         />
       );

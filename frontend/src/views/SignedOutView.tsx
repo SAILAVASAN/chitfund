@@ -1,10 +1,11 @@
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 
 interface SignedOutViewProps {
   onSignInAgain: () => void;
+  onBackHome: () => void;
 }
 
-export function SignedOutView({ onSignInAgain }: SignedOutViewProps) {
+export function SignedOutView({ onSignInAgain, onBackHome }: SignedOutViewProps) {
   return (
     <main
       className="min-h-screen bg-[linear-gradient(145deg,#091512,#12382d)] text-white flex items-center justify-center p-6 relative overflow-hidden"
@@ -29,14 +30,24 @@ export function SignedOutView({ onSignInAgain }: SignedOutViewProps) {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onSignInAgain}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 py-3.5 text-sm font-bold text-white hover:bg-emerald-900 transition shadow-[0_12px_28px_rgba(6,95,70,0.20)]"
-        >
-          Sign In Again
-          <ArrowRight className="h-4 w-4" />
-        </button>
+        <div className="space-y-2.5">
+          <button
+            type="button"
+            onClick={onSignInAgain}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 py-3.5 text-sm font-bold text-white hover:bg-emerald-900 transition shadow-[0_12px_28px_rgba(6,95,70,0.20)]"
+          >
+            Sign In Again
+            <ArrowRight className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={onBackHome}
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white py-3 text-xs font-bold text-slate-700 hover:bg-slate-50 transition"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to Home
+          </button>
+        </div>
 
         <div className="pt-2 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
           <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
