@@ -25,6 +25,7 @@ const PRESET_POOLS = [200000, 500000, 1000000, 2500000];
 export function LandingView({ onOpenLogin }: LandingViewProps) {
   const [chitValue, setChitValue] = useState(1000000);
   const [members, setMembers] = useState(20);
+  const [spotlight, setSpotlight] = useState({ x: 50, y: 40 });
 
   const monthlyInstallment = Math.round(chitValue / members);
   const foremanCommission = Math.round(chitValue * 0.05);
@@ -36,7 +37,7 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
     <div className="min-h-screen bg-[#f6f8f7] text-slate-900">
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-3.5 sm:px-10 lg:px-14">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-950 text-amber-300 shadow-sm">
               <img src="/favicon.svg" alt="ChitFlow Pro" className="h-7 w-7" />
@@ -79,14 +80,20 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
 
       {/* WOW Hero Section */}
       <section
+        onMouseMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          setSpotlight({
+            x: Math.round(((e.clientX - rect.left) / rect.width) * 100),
+            y: Math.round(((e.clientY - rect.top) / rect.height) * 100),
+          });
+        }}
         className="relative overflow-hidden bg-[#091512] text-white"
         style={{
-          backgroundImage:
-            'radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.22), transparent 45%), radial-gradient(circle at 80% 75%, rgba(251, 191, 36, 0.12), transparent 45%), linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(145deg, #091512, #12382d)',
+          backgroundImage: `radial-gradient(circle 520px at ${spotlight.x}% ${spotlight.y}%, rgba(16, 185, 129, 0.24), transparent 60%), radial-gradient(circle at 80% 75%, rgba(251, 191, 36, 0.12), transparent 45%), linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(145deg, #091512, #12382d)`,
           backgroundSize: '100% 100%, 100% 100%, 42px 42px, 42px 42px, 100% 100%',
         }}
       >
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20">
+        <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-12 px-5 py-14 sm:px-10 lg:grid-cols-12 lg:px-14 lg:py-20">
           <div className="lg:col-span-6 space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-900/60 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 shadow-sm">
               <Sparkles className="h-3.5 w-3.5 text-amber-300" />
@@ -211,7 +218,7 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
       </section>
 
       {/* Interactive Chit Fund Calculator */}
-      <section id="calculator" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <section id="calculator" className="mx-auto max-w-[1400px] px-5 py-14 sm:px-10 lg:px-14">
         <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-6 space-y-5">
             <div>
@@ -306,7 +313,7 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
       </section>
 
       {/* Core Modules */}
-      <section id="features" className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
+      <section id="features" className="mx-auto max-w-[1400px] px-5 pb-14 sm:px-10 lg:px-14">
         <div className="mb-8 text-center">
           <h2 className="font-display text-2xl font-bold text-slate-950">
             Everything Needed for Modern Chit Operations
@@ -364,7 +371,7 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
       </section>
 
       {/* CTA Banner */}
-      <section id="workflow" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+      <section id="workflow" className="mx-auto max-w-[1400px] px-5 pb-16 sm:px-10 lg:px-14">
         <div className="rounded-3xl bg-[linear-gradient(135deg,#091512,#12382d)] p-8 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
           <div className="space-y-2 max-w-xl">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
