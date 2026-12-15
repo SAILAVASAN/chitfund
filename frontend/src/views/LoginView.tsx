@@ -17,6 +17,7 @@ import type { AuthUser } from '../types/chitfund';
 
 interface LoginViewProps {
   onLogin: (user: AuthUser) => void;
+  onBack?: () => void;
 }
 
 const DEMO_ACCOUNTS = [
@@ -43,7 +44,7 @@ const DEMO_ACCOUNTS = [
   },
 ];
 
-export function LoginView({ onLogin }: LoginViewProps) {
+export function LoginView({ onLogin, onBack }: LoginViewProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -190,6 +191,15 @@ export function LoginView({ onLogin }: LoginViewProps) {
               </div>
 
               <div>
+                {onBack && (
+                  <button
+                    type="button"
+                    onClick={onBack}
+                    className="mb-4 inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-emerald-700 transition"
+                  >
+                    ← Back to Home
+                  </button>
+                )}
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">Welcome back</p>
                 <h2 className="font-display mt-2 text-[32px] font-bold tracking-tight text-slate-950">Sign in to your account</h2>
                 <p className="mt-2 text-sm leading-6 text-slate-500">Continue to your dashboard and member services.</p>

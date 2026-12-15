@@ -16,6 +16,7 @@ import type {
 import { AuctionsView } from './views/AuctionsView';
 import { AutomationView } from './views/AutomationView';
 import { GroupsView } from './views/GroupsView';
+import { LandingView } from './views/LandingView';
 import { LoginView } from './views/LoginView';
 import { MemberPortalView } from './views/MemberPortalView';
 import { MembersView } from './views/MembersView';
@@ -41,6 +42,7 @@ export function App() {
 
   const [user, setUser] = useState<AuthUser | null>(() => getStoredSession()?.user ?? null);
   const [signedOut, setSignedOut] = useState(false);
+  const [showLogin, setShowLogin] = useState(() => window.location.pathname === '/login');
   const [activeTab, setActiveTab] = useState<NavTab>('overview');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -123,14 +125,37 @@ export function App() {
 
   if (!user) {
     if (signedOut) {
-      return <SignedOutView onSignInAgain={() => setSignedOut(false)} />;
+      return (
+        <SignedOutView
+          onSignInAgain={() => {
+            setSignedOut(false);
+            setShowLogin(true);
+            window.history.replaceState({}, '', '/login');
+          }}
+        />
+      );
+    }
+    if (!showLogin) {
+      return (
+        <LandingView
+          onOpenLogin={() => {
+            setShowLogin(true);
+            window.history.pushState({}, '', '/login');
+          }}
+        />
+      );
     }
     return (
       <LoginView
+        onBack={() => {
+          setShowLogin(false);
+          window.history.pushState({}, '', '/');
+        }}
         onLogin={(loggedInUser) => {
           setLoading(true);
           setSignedOut(false);
           setUser(loggedInUser);
+          window.history.replaceState({}, '', '/');
         }}
       />
     );
