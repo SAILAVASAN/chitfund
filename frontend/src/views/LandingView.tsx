@@ -37,7 +37,7 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
     <div className="min-h-screen bg-[#f6f8f7] text-slate-900">
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#091512]/95 backdrop-blur-md text-white">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 py-3.5 sm:px-10 lg:px-14">
+        <div className="flex w-full items-center justify-between px-6 py-4 sm:px-12 lg:px-16 xl:px-20">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950 border border-amber-400/25 text-amber-300 shadow-sm">
               <Landmark className="h-5 w-5" />
@@ -87,40 +87,40 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
             y: Math.round(((e.clientY - rect.top) / rect.height) * 100),
           });
         }}
-        className="relative overflow-hidden bg-[#091512] text-white"
+        className="relative overflow-hidden bg-[#091512] text-white min-h-[82vh] flex items-center"
         style={{
           backgroundImage: `radial-gradient(circle 480px at ${spotlight.x}% ${spotlight.y}%, rgba(245, 197, 88, 0.14), rgba(16, 185, 129, 0.12) 45%, transparent 70%), linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(145deg, #091512, #12382d)`,
           backgroundSize: '100% 100%, 42px 42px, 42px 42px, 100% 100%',
         }}
       >
-        <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-12 px-5 py-14 sm:px-10 lg:grid-cols-12 lg:px-14 lg:py-20">
-          <div className="lg:col-span-6 space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-emerald-950/70 px-3.5 py-1.5 text-xs font-semibold text-amber-200 shadow-sm">
+        <div className="grid w-full grid-cols-1 items-center gap-12 px-6 py-16 sm:px-12 lg:grid-cols-12 lg:px-16 xl:px-20 lg:py-24">
+          <div className="lg:col-span-6 space-y-7">
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-amber-400/25 bg-emerald-950/70 px-4 py-2 text-xs sm:text-sm font-semibold text-amber-200 shadow-sm">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
               Trusted auction &amp; collection operations
             </div>
 
-            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight leading-[1.12] text-white">
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-[64px] font-bold tracking-tight leading-[1.08] text-white">
               Grow every chit cycle{' '}
               <span className="text-[#f5c558]">with complete clarity.</span>
             </h1>
 
-            <p className="max-w-xl text-sm sm:text-base leading-relaxed text-slate-300">
+            <p className="max-w-2xl text-base sm:text-lg leading-relaxed text-slate-300">
               Manage groups, auctions, collections and member payouts from one secure, beautifully organized workspace.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-4 pt-1">
               <button
                 type="button"
                 onClick={onOpenLogin}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#f5c558] px-6 py-3.5 text-sm font-bold text-slate-950 hover:bg-amber-300 transition shadow-xl shadow-amber-500/15"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#f5c558] px-7 py-4 text-base font-bold text-slate-950 hover:bg-amber-300 transition shadow-xl shadow-amber-500/15"
               >
                 Open Live Demo
                 <ArrowRight className="h-4 w-4" />
               </button>
               <a
                 href="#calculator"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3.5 text-sm font-semibold text-white hover:bg-white/10 transition backdrop-blur-xs"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-4 text-base font-semibold text-white hover:bg-white/10 transition backdrop-blur-xs"
               >
                 <Calculator className="h-4 w-4 text-amber-300" />
                 Try Chit Calculator
@@ -216,7 +216,7 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
       </section>
 
       {/* Interactive Chit Fund Calculator */}
-      <section id="calculator" className="mx-auto max-w-[1400px] px-5 py-14 sm:px-10 lg:px-14">
+      <section id="calculator" className="w-full px-6 py-16 sm:px-12 lg:px-16 xl:px-20">
         <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-6 space-y-5">
             <div>
@@ -311,7 +311,7 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
       </section>
 
       {/* Core Modules */}
-      <section id="features" className="mx-auto max-w-[1400px] px-5 pb-14 sm:px-10 lg:px-14">
+      <section id="features" className="w-full px-6 pb-16 sm:px-12 lg:px-16 xl:px-20">
         <div className="mb-8 text-center">
           <h2 className="font-display text-2xl font-bold text-slate-950">
             Everything Needed for Modern Chit Operations
@@ -369,7 +369,7 @@ export function LandingView({ onOpenLogin }: LandingViewProps) {
       </section>
 
       {/* CTA Banner */}
-      <section id="workflow" className="mx-auto max-w-[1400px] px-5 pb-16 sm:px-10 lg:px-14">
+      <section id="workflow" className="w-full px-6 pb-16 sm:px-12 lg:px-16 xl:px-20">
         <div className="rounded-3xl bg-[linear-gradient(135deg,#091512,#12382d)] p-8 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
           <div className="space-y-2 max-w-xl">
             <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
